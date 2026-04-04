@@ -292,7 +292,7 @@ window.SiteUI?.bindCommonActions?.();
   const showResult = (text) => {
     if(!toolResult || !toolOutput) return;
     toolResult.textContent = text;
-    toolOutput.hidden = false;
+    toolOutput.classList.add("is-visible");
     scheduleMasonry();
   };
 

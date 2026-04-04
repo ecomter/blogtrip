@@ -65,7 +65,10 @@
  </head> 
  <body class="mdui-theme-auto">
   <div id="page-loader">
-    <mdui-circular-progress></mdui-circular-progress>
+    <div class="page-loader-content">
+      <mdui-circular-progress></mdui-circular-progress>
+      <p class="page-loader-caption">准备就绪</p>
+    </div>
   </div>
   <mdui-layout class="app-shell">
     <mdui-top-app-bar class="app-bar"
@@ -73,7 +76,7 @@
       scroll-behavior="shrink elevate"
       scroll-target=".object">
       <mdui-button-icon icon="map--outlined"></mdui-button-icon>
-      <mdui-top-app-bar-title>ecomter导航站<mdui-badge>beta</mdui-badge></mdui-top-app-bar-title>
+      <mdui-top-app-bar-title>ecomter 导航站<mdui-badge>beta</mdui-badge></mdui-top-app-bar-title>
       <div class="app-bar-spacer"></div>
       <mdui-tooltip content="刷新页面">
         <mdui-button-icon id="btn-refresh-page" icon="refresh--outlined"></mdui-button-icon>
@@ -81,7 +84,10 @@
     </mdui-top-app-bar>
     <main class="page-content object">
       <section class="page-section">
-        <h1 class="page-title">导航列表</h1>
+        <div class="page-intro">
+          <h1 class="page-title">导航列表</h1>
+
+        </div>
         
         <!-- Quick Links Section -->
         <div class="quick-links">
@@ -255,7 +261,7 @@
               <mdui-chip elevated id="btn-sm4-en">SM4 加密</mdui-chip>
               <mdui-chip elevated id="btn-sm4-de">SM4 解密</mdui-chip>
             </div>
-            <div class="tool-output" id="tool-output" hidden>
+            <div class="tool-output" id="tool-output" aria-live="polite">
               <span class="output-label">结果 (点击复制):</span>
               <p class="output-text font-mono" id="tool-result"></p>
             </div>
@@ -317,7 +323,7 @@
           <!-- Badges -->
           <div class="about-badges">
             <mdui-chip elevated icon="build_circle--outlined">基于 mdui 2</mdui-chip>
-            <mdui-chip elevated icon="update--outlined">v26.1 版本</mdui-chip>
+            <mdui-chip elevated icon="update--outlined">v26.2 版本</mdui-chip>
             <mdui-chip elevated icon="dns--outlined">自托管</mdui-chip>
           </div>
 
