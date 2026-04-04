@@ -342,6 +342,8 @@ body {
     bottom: 24px;
     padding: 4px;
     box-shadow: var(--mdui-elevation-level3);
+    z-index: 1200;
+    pointer-events: auto;
   }
 
   /* Resource grid styles */
