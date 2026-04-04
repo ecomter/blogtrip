@@ -339,10 +339,10 @@ body {
   #info {
     position: fixed;
     right: 24px;
-    bottom: 24px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
     padding: 4px;
     box-shadow: var(--mdui-elevation-level3);
-    z-index: 1200;
+    z-index: 2500;
     pointer-events: auto;
   }
 
@@ -762,7 +762,7 @@ body {
 
     #info {
       right: 16px;
-      bottom: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
     }
 
     .resource-grid {
