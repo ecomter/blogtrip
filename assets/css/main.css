@@ -462,6 +462,12 @@ body {
     border: 1px solid rgba(var(--mdui-color-error), 0.2);
   }
 
+  .status-checking-bg {
+    background-color: rgba(var(--mdui-color-secondary), 0.1);
+    color: rgb(var(--mdui-color-on-surface-variant));
+    border: 1px solid rgba(var(--mdui-color-outline-variant), 0.45);
+  }
+
   .status-header {
     display: flex;
     justify-content: space-between;
@@ -477,9 +483,23 @@ body {
     font-size: 18px;
   }
 
+  .status-dot-icon.is-spinning {
+    animation: status-spin 1s linear infinite;
+  }
+
   .status-value {
     font-size: var(--mdui-typescale-body-medium-size);
     font-weight: 600;
+  }
+
+  @keyframes status-spin {
+    from {
+      transform: rotate(0deg);
+    }
+
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   /* Quote Card Styles */

@@ -199,13 +199,110 @@ window.SiteUI?.bindCommonActions?.();
     });
   }
 
-  // Update last update time
+  // --- Site Status Logic ---
   const lastUpdateEl = document.getElementById("last-update");
-  if (lastUpdateEl) {
+  const statusTargets = [
+    {
+      box: document.getElementById("status-blog-box"),
+      icon: document.getElementById("status-blog-icon"),
+      value: document.getElementById("status-blog-value"),
+      url: "https://blog.cohelper.tech/"
+    },
+    {
+      box: document.getElementById("status-forum-box"),
+      icon: document.getElementById("status-forum-icon"),
+      value: document.getElementById("status-forum-value"),
+      url: APP_CONFIG.forumUrl || "https://forum.cohelper.tech/"
+    }
+  ].filter(item => item.box && item.icon && item.value);
+
+  const updateLastCheckedTime = () => {
+    if (!lastUpdateEl) return;
     const now = new Date();
-    const options = { year: 'numeric', month: 'short', day: 'numeric' };
-    lastUpdateEl.textContent = now.toLocaleDateString('zh-CN', options);
-  }
+    const options = {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit"
+    };
+    lastUpdateEl.textContent = now.toLocaleString("zh-CN", options);
+  };
+
+  const setStatusCardState = (target, state, latencyMs) => {
+    const stateClasses = ["status-ok-bg", "status-warn-bg", "status-checking-bg"];
+    target.box.classList.remove(...stateClasses);
+
+    if (state === "checking") {
+      target.box.classList.add("status-checking-bg");
+      target.icon.name = "sync";
+      target.icon.classList.add("is-spinning");
+      target.value.textContent = "检测中...";
+      return;
+    }
+
+    target.icon.classList.remove("is-spinning");
+
+    if (state === "ok") {
+      target.box.classList.add("status-ok-bg");
+      target.icon.name = "check_circle";
+      target.value.textContent = latencyMs != null ? `可访问 (${latencyMs} ms)` : "可访问";
+      return;
+    }
+
+    target.box.classList.add("status-warn-bg");
+    target.icon.name = "error";
+    target.value.textContent = "不可访问";
+  };
+
+  const checkSiteAccessibility = async (url) => {
+    const start = performance.now();
+    const timeoutMs = APP_CONFIG.statusCheckTimeoutMs || 5000;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      await fetch(url, {
+        method: "HEAD",
+        mode: "no-cors",
+        cache: "no-store",
+        signal: controller.signal
+      });
+      return {
+        ok: true,
+        latencyMs: Math.round(performance.now() - start)
+      };
+    } catch {
+      return {
+        ok: false,
+        latencyMs: null
+      };
+    } finally {
+      clearTimeout(timeout);
+    }
+  };
+
+  const refreshSiteStatus = async () => {
+    if (!statusTargets.length) return;
+
+    statusTargets.forEach(target => setStatusCardState(target, "checking"));
+
+    const checks = await Promise.all(
+      statusTargets.map(target => checkSiteAccessibility(target.url))
+    );
+
+    checks.forEach((result, index) => {
+      const target = statusTargets[index];
+      setStatusCardState(target, result.ok ? "ok" : "error", result.latencyMs);
+    });
+
+    updateLastCheckedTime();
+  };
+
+  updateLastCheckedTime();
+  refreshSiteStatus();
+  setInterval(refreshSiteStatus, APP_CONFIG.statusCheckIntervalMs || 60000);
 
   // --- Quote Card Logic ---
   const quoteText = document.getElementById("card-quote-text");
@@ -408,12 +505,13 @@ window.SiteUI?.bindCommonActions?.();
     // but for MDUI generic usage, checking the custom element host usually works if bubbling.
     // However, composedPath() is safer for custom elements.
     const path = e.composedPath();
-    const target = path.find(el => el.getAttribute && el.getAttribute("href") && el.getAttribute("href").includes("cohelper.tech"));
+    const forumUrl = APP_CONFIG.forumUrl || "https://forum.cohelper.tech/";
+    const target = path.find(el => el.getAttribute && el.getAttribute("href") && el.getAttribute("href").includes("forum.cohelper.tech"));
     
     if (target) {
       const url = target.getAttribute("href");
       // Strict check to avoid intercepting blog.cohelper.tech
-      if (url === "https://cohelper.tech/" || url === "https://cohelper.tech") {
+      if (url === forumUrl || url === forumUrl.replace(/\/$/, "")) {
          e.preventDefault();
          e.stopPropagation(); 
          e.stopImmediatePropagation(); // Stop other listeners on the same element or during phase

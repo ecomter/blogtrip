@@ -1,6 +1,9 @@
 window.SiteConfig = {
   quoteApi: "https://v1.hitokoto.cn?c=a&c=b&c=c&c=d&c=i",
   quoteTimeoutMs: 6000,
+  forumUrl: "https://forum.cohelper.tech/",
+  statusCheckTimeoutMs: 5000,
+  statusCheckIntervalMs: 60000,
   masonryDesktopMinWidth: 700,
   masonryResizeDebounceMs: 120,
   loaderHideDelayMs: 350,

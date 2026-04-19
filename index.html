@@ -108,7 +108,7 @@
                   <mdui-icon slot="icon" name="book"></mdui-icon>
                   <mdui-icon slot="end-icon" name="arrow_forward"></mdui-icon>
                 </mdui-button></mdui-tooltip>
-              <mdui-tooltip content="访问 CoHelper 论坛" placement="top"><mdui-button class="nav-action open-nav" variant="tonal" href="https://cohelper.tech" data-subtitle="即将打开 coHelper 论坛，请稍候。">cohelper 论坛
+              <mdui-tooltip content="访问 CoHelper 论坛" placement="top"><mdui-button class="nav-action open-nav" variant="tonal" href="https://forum.cohelper.tech/" data-subtitle="即将打开 CoHelper 论坛，请稍候。">cohelper 论坛
                   <mdui-icon slot="icon" name="chat"></mdui-icon>
                   <mdui-icon slot="end-icon" name="arrow_forward"></mdui-icon>
                 </mdui-button></mdui-tooltip>
@@ -171,20 +171,20 @@
             </div>
             
             <div class="status-grid">
-              <div class="status-box status-ok-bg">
+              <div class="status-box status-checking-bg" id="status-blog-box" data-site-url="https://blog.cohelper.tech/">
                 <div class="status-header">
                   <span class="status-name">博客主页</span>
-                  <mdui-icon name="check_circle" class="status-dot-icon"></mdui-icon>
+                  <mdui-icon name="sync" class="status-dot-icon is-spinning" id="status-blog-icon"></mdui-icon>
                 </div>
-                <div class="status-value">运行正常</div>
+                <div class="status-value" id="status-blog-value">检测中...</div>
               </div>
               
-              <div class="status-box status-warn-bg">
+              <div class="status-box status-checking-bg" id="status-forum-box" data-site-url="https://forum.cohelper.tech/">
                 <div class="status-header">
                   <span class="status-name">CoHelper 论坛</span>
-                  <mdui-icon name="build" class="status-dot-icon"></mdui-icon>
+                  <mdui-icon name="sync" class="status-dot-icon is-spinning" id="status-forum-icon"></mdui-icon>
                 </div>
-                <div class="status-value">维护升级中</div>
+                <div class="status-value" id="status-forum-value">检测中...</div>
               </div>
             </div>
 
@@ -299,7 +299,7 @@
       <div class="page-footer">
         <div class="footer-links">
           <mdui-button variant="text" icon="home" href="https://blog.cohelper.tech/" target="_blank">博客主页</mdui-button>
-          <mdui-button variant="text" icon="forum" href="https://cohelper.tech/" target="_blank">论坛</mdui-button>
+          <mdui-button variant="text" icon="forum" href="https://forum.cohelper.tech/" target="_blank">论坛</mdui-button>
           <mdui-button variant="text" icon="code" href="https://github.com/ecomter" target="_blank">GitHub</mdui-button>
           <mdui-button variant="text" icon="mail" href="mailto:t1472580369@outlook.com">联系我</mdui-button>
         </div>
