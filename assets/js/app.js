@@ -402,7 +402,35 @@ window.SiteUI?.bindCommonActions?.();
     return hex;
   }
 
-  const handleToolAction = (action) => {
+  // Lazy-load crypto libraries only when a tool button is first used.
+  // Keeps ~56KB of JS off the critical path so the page loads fast even on poor networks.
+  const scriptPromises = {};
+  const loadScript = (src) => {
+    if (scriptPromises[src]) return scriptPromises[src];
+    scriptPromises[src] = new Promise((resolve, reject) => {
+      const el = document.createElement("script");
+      el.src = src;
+      el.onload = resolve;
+      el.onerror = () => {
+        delete scriptPromises[src]; // allow retry on next click
+        reject(new Error(`加载失败: ${src}`));
+      };
+      document.body.appendChild(el);
+    });
+    return scriptPromises[src];
+  };
+
+  const ensureCryptoJS = () =>
+    typeof CryptoJS !== "undefined"
+      ? Promise.resolve()
+      : loadScript("lib/crypto-js.min.js");
+
+  const ensureSmCrypto = () =>
+    typeof smCrypto !== "undefined"
+      ? Promise.resolve()
+      : loadScript("lib/sm-crypto.js");
+
+  const handleToolAction = async (action) => {
     const input = toolInput?.value || "";
     let key = toolKey?.value || "";
     
@@ -422,7 +450,19 @@ window.SiteUI?.bindCommonActions?.();
     }
 
     if (!input) return;
-    
+
+    try {
+      // Fetch the needed library on demand (no-op if already loaded).
+      if (action === "md5" || action === "sha256") {
+        await ensureCryptoJS();
+      } else {
+        await ensureSmCrypto();
+      }
+    } catch (e) {
+      showResult("错误: 加密库加载失败，请检查网络后重试");
+      return;
+    }
+
     // Check if libraries loaded
     const hasSmCrypto = typeof smCrypto !== 'undefined';
     const hasCryptoJS = typeof CryptoJS !== 'undefined';
@@ -607,15 +647,36 @@ window.SiteUI?.bindCommonActions?.();
     resizeTimer = setTimeout(scheduleMasonry, APP_CONFIG.masonryResizeDebounceMs);
   });
   
-  // Run on load
-  window.addEventListener('load', () => {
-    scheduleMasonry();
+  // Hide the page loader as soon as the UI is usable, without waiting for the
+  // window "load" event (which would stall on slow Google Fonts, ads or remote images).
+  const hidePageLoader = () => {
     const loader = document.getElementById("page-loader");
-    if (loader) {
-      // Small delay to ensure smooth first paint
-      setTimeout(() => {
-        loader.classList.add("hidden");
-      }, APP_CONFIG.loaderHideDelayMs);
+    if (loader) loader.classList.add("hidden");
+  };
+
+  const revealWhenReady = () => {
+    scheduleMasonry();
+    // Prefer hiding once mdui custom elements have upgraded, so the layout is stable.
+    const whenDefined = window.customElements?.whenDefined?.("mdui-card");
+    if (whenDefined) {
+      whenDefined
+        .then(() => setTimeout(hidePageLoader, APP_CONFIG.loaderHideDelayMs))
+        .catch(hidePageLoader);
+    } else {
+      setTimeout(hidePageLoader, APP_CONFIG.loaderHideDelayMs);
     }
-  });
+  };
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", revealWhenReady, { once: true });
+  } else {
+    revealWhenReady();
+  }
+
+  // Safety net: never let the loader trap the user, even if scripts/fonts fail.
+  setTimeout(hidePageLoader, 4000);
+
+  // Recompute masonry once everything (fonts/images) has settled.
+  window.addEventListener("load", scheduleMasonry);
+
   scheduleMasonry(); // Also run immediately
