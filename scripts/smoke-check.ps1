@@ -40,6 +40,12 @@ $indexContent = Get-Content -LiteralPath $indexPath -Raw -Encoding UTF8
 # 1) Static asset existence checks
 $requiredFiles = @(
   "assets/css/main.css",
+  "assets/js/tools.js",
+  "assets/mark.svg",
+  "assets/desk.svg",
+  "tools.html",
+  "mdui/mdui.global.js",
+  "mdui/mdui.css",
   "assets/js/site-config.js",
   "assets/js/site-ui.js",
   "assets/js/app.js",
@@ -56,15 +62,16 @@ foreach ($relativePath in $requiredFiles) {
 
 # 2) Core DOM presence checks
 $requiredDomSnippets = @(
-  'id="page-loader"',
-  'class="cards-grid"',
-  'class="theme-selector theme-selector-inline"',
-  'id="tool-input"',
-  'id="tool-key"',
-  'id="tool-output"',
+  'id="posts"',
+  'id="about"',
+  'id="project"',
+  'id="palette"',
+  'id="tools"',
+  'id="tool-frame"',
+  '<mdui-top-app-bar scroll-behavior="elevate">',
+  'href="tools.html"',
   'id="card-quote-text"',
   'id="card-quote-author"',
-  'class="maintenance-dialog"',
   'class="app-snackbar"'
 )
 
@@ -81,27 +88,18 @@ $hasInlineOnClick = $indexContent -match 'onclick\s*='
 $results.Add((Add-CheckResult -Passed:(-not $hasInlineStyle) -Name:"No inline style attributes" -Detail:$(if ($hasInlineStyle) { "Found style= in index.html" } else { "OK" })))
 $results.Add((Add-CheckResult -Passed:(-not $hasInlineOnClick) -Name:"No inline onclick handlers" -Detail:$(if ($hasInlineOnClick) { "Found onclick= in index.html" } else { "OK" })))
 
-# 4) Script loading order check (config -> ui -> app)
-$scriptOrderPattern = '(?s)<script\s+defer\s+src="assets/js/site-config\.js"></script>\s*<script\s+defer\s+src="assets/js/site-ui\.js"></script>\s*<script\s+defer\s+src="assets/js/app\.js"></script>'
-$scriptOrderValid = [regex]::IsMatch($indexContent, $scriptOrderPattern)
-$results.Add((Add-CheckResult -Passed:$scriptOrderValid -Name:"Script order: config -> ui -> app" -Detail:$(if ($scriptOrderValid) { "Order is correct" } else { "Order mismatch" })))
-
-# 5) JS feature marker checks
-$appJsPath = Join-Path $ProjectRoot "assets/js/app.js"
-if (Test-Path -LiteralPath $appJsPath) {
-  $appJs = Get-Content -LiteralPath $appJsPath -Raw -Encoding UTF8
-  $requiredAppMarkers = @(
-    'window.SiteConfig',
-    'window.SiteUI?.showSnackbar',
-    'window.SiteUI?.bindCommonActions?.()',
-    'function initMasonry()',
-    'function scheduleMasonry()'
-  )
-
-  foreach ($marker in $requiredAppMarkers) {
-    $present = $appJs.Contains($marker)
-    $results.Add((Add-CheckResult -Passed:$present -Name:"app.js marker: $marker" -Detail:$(if ($present) { "Found" } else { "Missing" })))
-  }
+$inlineTool = $indexContent -match '(?s)id="project".*?id="tools".*?id="tool-frame".*?</main>.*?<footer>' -and $indexContent -notmatch 'id="(open-tools|tool-dialog)"'
+$results.Add((Add-CheckResult $inlineTool "Inline tool below projects" "Check tool placement"))
+$toolsContent = Get-Content (Join-Path $ProjectRoot "tools.html") -Raw -Encoding UTF8
+foreach ($id in @("tool-input", "tool-key", "tool-output", "tool-mode", "algorithm", "run-tool", "clear-tool", "copy-result")) {
+  $present = $toolsContent.Contains(('id="{0}"' -f $id))
+  $results.Add((Add-CheckResult $present "Tool: $id" "Missing $id"))
+}
+foreach ($page in @($toolsContent, $indexContent)) {
+  $ordered = $page -match '(?s)mdui\.global\.js.*site-config\.js.*site-ui\.js.*(app|tools)\.js'
+  $results.Add((Add-CheckResult $ordered "Script order" "Wrong loading order"))
+  $clean = $page -notmatch 'forum\.cohelper|page-loader|maintenance-dialog'
+  $results.Add((Add-CheckResult $clean "No retired components" "Found retired component"))
 }
 
 # Summary

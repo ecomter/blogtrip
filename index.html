@@ -1,469 +1,158 @@
 <!doctype html>
-
-<html lang="zh-CN"> 
-<head> 
+<html lang="zh-CN" class="mdui-theme-auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-6393990555447663">
-  <meta charset="utf-8"> 
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, shrink-to-fit=no"/>
-  <meta name="renderer" content="webkit"/>
-  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1"/>
-  <!-- Critical CSS first; local stylesheets only so first paint never waits on 3rd-party hosts -->
+  <title>ecomter · Windows 与开发笔记</title>
+  <meta name="description" content="我是 ecomter，写 Windows 系统修复、Azure 虚拟机和 UWP 开发笔记，也在做 Windows 工具箱 eComBox。">
+  <meta property="og:title" content="ecomter · Windows 与开发笔记">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="关于 Windows、Azure 和软件开发的实践记录。">
+  <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="mdui/mdui.css">
   <link rel="stylesheet" href="assets/css/main.css">
-  <!-- Self-hosted icon fonts: preload so mdui icons appear fast without Google Fonts -->
-  <link rel="preload" href="assets/fonts/material-icons.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fonts/material-icons-outlined.woff2" as="font" type="font/woff2" crossorigin>
-  <!-- mdui deferred: no longer render-blocking (custom elements upgrade after HTML parse) -->
   <script defer src="mdui/mdui.global.js"></script>
-  <!-- Text fonts (Roboto/Noto Sans SC): non-blocking. System fonts render instantly; these swap in when/if available. -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" media="print" onload="this.media='all'"
-    href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap">
-  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap"></noscript>
-
-  <!-- Primary SEO Meta Tags -->
-  <title>ecomter 的小博客 - 导航站 | 技术教程与工具分享</title>
-  <meta name="description" content="ecomter 的博客导航站点：收录个人博客、工具分享、技术教程与系统优化等内容。访问 blog.cohelper.tech 获取更多精彩内容，欢迎阅读与交流。">
-  <meta name="keywords" content="个人博客, 电脑技术, ecomter, 技术教程, 工具分享, 系统优化, Windows优化, eComBox, cohelper, blog.cohelper.tech">
-  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
-  <meta name="theme-color" content="#6750A4">
-  <meta name="author" content="ecomter">
-  
-  <!-- Canonical URL -->
-  <link rel="canonical" href="https://blog.cohelper.tech/">
-  
-  <!-- Alternative Language/Site Links -->
-  <link rel="alternate" hreflang="zh-CN" href="https://blog.cohelper.tech/">
-  <link rel="me" href="https://blog.cohelper.tech/">
-  <link rel="author" href="https://blog.cohelper.tech/">
-  
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="zh_CN">
-  <meta property="og:title" content="ecomter 的小博客 - 导航站 | 技术教程与工具分享">
-  <meta property="og:description" content="ecomter 的博客导航站点：收录个人博客、工具分享、技术教程与系统优化等内容。访问 blog.cohelper.tech 获取更多精彩内容。">
-  <meta property="og:url" content="https://blog.cohelper.tech/">
-  <meta property="og:site_name" content="ecomter 导航站">
-  <meta property="og:image" content="https://img1.tucang.cc/api/image/show/7629efd7d505bf0150a6561ac7e29c0a">
-  <meta property="og:image:alt" content="ecomter 导航站">
-  <meta property="og:see_also" content="https://cohelper.tech/">
-  
-  <!-- Twitter Card -->
-  <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="ecomter 的小博客 - 导航站">
-  <meta name="twitter:description" content="ecomter 的博客导航站点：收录个人博客、工具分享、技术教程与系统优化等内容，欢迎阅读与交流。">
-  <meta name="twitter:image" content="https://img1.tucang.cc/api/image/show/7629efd7d505bf0150a6561ac7e29c0a">
-  
-  <!-- Mobile Optimization -->
-  <meta name="HandheldFriendly" content="true">
-  <meta name="x5-page-mode" content="app">
-  <meta name="MobileOptimized" content="320">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="default">
-  <meta name="apple-mobile-web-app-title" content="ecomter导航站">
-  
-  <!-- Favicons -->
-  <link rel="shortcut icon" href="https://img1.tucang.cc/api/image/show/7629efd7d505bf0150a6561ac7e29c0a" type="image/x-icon" />
-  <link rel="icon" href="https://img1.tucang.cc/api/image/show/7629efd7d505bf0150a6561ac7e29c0a" type="image/x-icon">
-  <link rel="apple-touch-icon" href="https://img1.tucang.cc/api/image/show/7629efd7d505bf0150a6561ac7e29c0a">
- </head> 
- <body class="mdui-theme-auto">
-  <div id="page-loader">
-    <div class="page-loader-content">
-      <div class="page-loader-spinner"></div>
-      <p class="page-loader-caption">准备就绪</p>
-    </div>
-  </div>
-  <mdui-layout class="app-shell">
-    <mdui-top-app-bar class="app-bar"
-      variant="small"
-      scroll-behavior="shrink elevate"
-      scroll-target=".object">
-      <mdui-button-icon icon="map--outlined"></mdui-button-icon>
-      <mdui-top-app-bar-title>ecomter 导航站<mdui-badge>beta</mdui-badge></mdui-top-app-bar-title>
-      <div class="app-bar-spacer"></div>
-      <mdui-tooltip content="刷新页面">
-        <mdui-button-icon id="btn-refresh-page" icon="refresh--outlined"></mdui-button-icon>
-      </mdui-tooltip>
-    </mdui-top-app-bar>
-    <main class="page-content object">
-      <section class="page-section">
-        <div class="page-intro">
-          <h1 class="page-title">导航列表</h1>
-
-        </div>
-        
-        <!-- Quick Links Section -->
-        <div class="quick-links">
-          <mdui-chip elevated icon="book" href="https://blog.cohelper.tech/" target="_blank">博客</mdui-chip>
-          <mdui-chip elevated icon="forum" href="https://cohelper.tech/" target="_blank">论坛</mdui-chip>
-          <mdui-chip elevated icon="code" href="https://github.com/ecomter" target="_blank">GitHub</mdui-chip>
-        </div>
-
-        <div class="cards-grid">
-          <mdui-card id="command_panel" class="dashboard-card">
-            <div class="card-heading">
-              <mdui-icon name="dashboard"></mdui-icon>
-              <span>常用入口</span>
-            </div>
-            <p class="nav-text">快速访问 ecomter 的核心站点。</p>
-            <div class="button-stack">
-              <mdui-tooltip content="访问 ecomter 的个人博客" placement="top"><mdui-button class="nav-action open-nav" variant="filled" href="https://blog.cohelper.tech" data-subtitle="即将打开博客主页，请稍候。">个人博客
-                  <mdui-icon slot="icon" name="book"></mdui-icon>
-                  <mdui-icon slot="end-icon" name="arrow_forward"></mdui-icon>
-                </mdui-button></mdui-tooltip>
-              <mdui-tooltip content="访问 CoHelper 论坛" placement="top"><mdui-button class="nav-action open-nav" variant="tonal" href="https://forum.cohelper.tech/" data-subtitle="即将打开 CoHelper 论坛，请稍候。">cohelper 论坛
-                  <mdui-icon slot="icon" name="chat"></mdui-icon>
-                  <mdui-icon slot="end-icon" name="arrow_forward"></mdui-icon>
-                </mdui-button></mdui-tooltip>
-              <mdui-tooltip content="从 Microsoft Store 下载 eComBox" placement="top"><mdui-button class="nav-action open-nav" variant="tonal" href="https://apps.microsoft.com/detail/9pgd590pn8c3?wt.mc_id=studentamb_215484" data-subtitle="跳转至 Microsoft Store，敬请稍候。">eComBox 下载
-                  <mdui-icon slot="icon" name="download--outlined"></mdui-icon>
-                  <mdui-icon slot="end-icon" name="arrow_forward"></mdui-icon>
-                </mdui-button></mdui-tooltip>
-            </div>
-          </mdui-card>
-          <!-- 项目&资料 -->
-          <mdui-card class="dashboard-card">
-            <div class="card-heading">
-              <mdui-icon name="code"></mdui-icon>
-              <span>项目&资料</span>
-            </div>
-            <p class="nav-text">欢迎 Star 与反馈。</p>
-            <div class="project-list">
-              <div class="project-item">
-                <h3 class="project-title">
-                  <mdui-icon name="widgets"></mdui-icon>
-                  eComBox
-                </h3>
-                <p class="project-desc">eComBox 是一个 UWP 工具箱，内含日期倒计时、三角形计算器、连续翻译等实用功能，并正逐步引入 AI 辅助功能。</p>
-                <mdui-button class="nav-action" variant="tonal" href="https://github.com/ecomter/eComBox" target="_blank">访问仓库
-                  <mdui-icon slot="icon" name="code"></mdui-icon>
-                  <mdui-icon slot="end-icon" name="open_in_new"></mdui-icon>
-                </mdui-button>
-              </div>
-              <div class="project-item">
-                <h3 class="project-title">
-                  <mdui-icon name="cloud"></mdui-icon>
-                  快速修复 Windows 系统
-                </h3>
-                <p class="project-desc">博客文章：在无硬件故障、可以正常引导系统、可以连接到互联网的 Windows 8 及以上系统使用 Dism 和 SFC 修复 Windows 系统</p>
-                <mdui-button class="nav-action" variant="tonal" href="https://blog.cohelper.tech/259/" target="_blank">访问文章
-                  <mdui-icon slot="icon" name="data_object"></mdui-icon>
-                  <mdui-icon slot="end-icon" name="open_in_new"></mdui-icon>
-                </mdui-button>
-              </div>
-              <div class="project-item">
-                <h3 class="project-title">
-                  <mdui-icon name="computer"></mdui-icon>
-                  Azure 机器 Windows Server 升级到 Windows 11 方法
-                </h3>
-                <p class="project-desc">预计消耗时长：3-4 小时。前些时间我本想用 WSL 的镜像网络搭建一些服务，但是由于 VM 是无 SKU 的 Windows Server 系统，WSL 暂不支持，并且 Windows Server 上使用 Visual Studio 开发 UWP 略有点困难，所以我在想办法将其 "升级" 到 Windows 11。</p>
-                <mdui-button class="nav-action" variant="tonal" href="https://blog.cohelper.tech/161/" target="_blank">访问文章
-                  <mdui-icon slot="icon" name="article"></mdui-icon>
-                  <mdui-icon slot="end-icon" name="open_in_new"></mdui-icon>
-                </mdui-button>
-              </div>
-              
-            </div>
-          </mdui-card>
-
-          <!-- 站点信息 Card -->
-          <mdui-card class="dashboard-card status-card">
-            <div class="card-heading">
-              <mdui-icon name="dns"></mdui-icon>
-              <span>站点状态</span>
-            </div>
-            
-            <div class="status-grid">
-              <div class="status-box status-checking-bg" id="status-blog-box" data-site-url="https://blog.cohelper.tech/">
-                <div class="status-header">
-                  <span class="status-name">博客主页</span>
-                  <mdui-icon name="sync" class="status-dot-icon is-spinning" id="status-blog-icon"></mdui-icon>
-                </div>
-                <div class="status-value" id="status-blog-value">检测中...</div>
-              </div>
-              
-              <div class="status-box status-checking-bg" id="status-forum-box" data-site-url="https://forum.cohelper.tech/">
-                <div class="status-header">
-                  <span class="status-name">CoHelper 论坛</span>
-                  <mdui-icon name="sync" class="status-dot-icon is-spinning" id="status-forum-icon"></mdui-icon>
-                </div>
-                <div class="status-value" id="status-forum-value">检测中...</div>
-              </div>
-            </div>
-
-            <div class="status-controls">
-               <div class="status-meta">
-                 <span class="status-meta-label">最后更新</span>
-                 <span id="last-update" class="status-meta-value">...</span>
-               </div>
-               
-               <div class="theme-actions">
-                 <mdui-tooltip content="切换主题色">
-                   <mdui-button-icon icon="palette" id="btn-theme-color"></mdui-button-icon>
-                 </mdui-tooltip>
-                 <mdui-segmented-button-group class="theme-selector theme-selector-inline" selects="single">
-                  <mdui-segmented-button value="auto" icon="brightness_auto" selected title="自动"></mdui-segmented-button>
-                  <mdui-segmented-button value="light" icon="light_mode" title="浅色"></mdui-segmented-button>
-                  <mdui-segmented-button value="dark" icon="dark_mode" title="深色"></mdui-segmented-button>
-                </mdui-segmented-button-group>
-               </div>
-            </div>
-          </mdui-card>
-
-          <!-- 技术栈 Card -->
-          <mdui-card class="dashboard-card">
-            <div class="card-heading">
-              <mdui-icon name="handyman"></mdui-icon>
-              <span>技术栈</span>
-            </div>
-            <p class="nav-text">常用的技术与开发工具。</p>
-            <div class="tech-stack-grid">
-              <mdui-chip elevated icon="html">HTML5</mdui-chip>
-              <mdui-chip elevated icon="css">CSS3</mdui-chip>
-              <mdui-chip elevated icon="javascript">JavaScript</mdui-chip>
-              <mdui-chip elevated icon="windows">UWP</mdui-chip>
-              <mdui-chip elevated>C#</mdui-chip>
-            </div>
-          </mdui-card>
-
-          <!-- 每日一言 Card -->
-          <mdui-card class="dashboard-card quote-card">
-            <div class="card-heading">
-              <mdui-icon name="format_quote"></mdui-icon>
-              <span>每日一言</span>
-            </div>
-            <div class="quote-content">
-              <p class="quote-text" id="card-quote-text">加载中...</p>
-              
-              <div class="quote-footer">
-                <p class="quote-source">
-                   — <span id="card-quote-author">...</span>
-                </p>
-                <div class="quote-actions">
-                   <mdui-tooltip content="复制"><mdui-button-icon icon="content_copy" id="btn-copy-quote"></mdui-button-icon></mdui-tooltip>
-                   <mdui-tooltip content="换一句"><mdui-button-icon icon="refresh" id="btn-refresh-quote"></mdui-button-icon></mdui-tooltip>
-                </div>
-              </div>
-            </div>
-          </mdui-card>
-
-          <!-- 国密工具 Card -->
-          <mdui-card class="dashboard-card static-card">
-            <div class="card-heading">
-              <mdui-icon name="security"></mdui-icon>
-              <span>哈希与加密工具</span>
-            </div>
-            <div class="tool-inputs">
-              <mdui-text-field variant="outlined" label="输入内容 / 密文" id="tool-input" autosize min-rows="2" max-rows="5"></mdui-text-field>
-              <mdui-text-field variant="outlined" label="密钥 (SM4 必填, Hex 或 16字符)" id="tool-key" type="password" toggle-password icon="key"></mdui-text-field>
-            </div>
-            <div class="tool-actions">
-              <mdui-chip elevated id="btn-md5">MD5</mdui-chip>
-              <mdui-chip elevated id="btn-sha256">SHA256</mdui-chip>
-              <mdui-chip elevated id="btn-sm3">SM3</mdui-chip>
-              <mdui-chip elevated id="btn-sm4-en">SM4 加密</mdui-chip>
-              <mdui-chip elevated id="btn-sm4-de">SM4 解密</mdui-chip>
-            </div>
-            <div class="tool-output" id="tool-output" aria-live="polite">
-              <span class="output-label">结果 (点击复制):</span>
-              <p class="output-text font-mono" id="tool-result"></p>
-            </div>
-          </mdui-card>
-
-        </div>
-      </section>
-      <mdui-dialog 
-        close-on-overlay-click 
-        class="nav-loading-dialog"
-        headline="正在跳转">
-        <div class="dialog-loading">
-          <mdui-circular-progress size="32"></mdui-circular-progress>
-          <div class="dialog-loading-text">
-            <a id="hitokoto_text" target="_blank">正在获取一句话...</a>
-            <span id="loading_subtitle">即将打开链接，请稍候。</span>
-          </div>
-        </div>
-        <mdui-button slot="action" variant="text" class="cancel-navigation">取消</mdui-button>
-      </mdui-dialog>
-
-      <!-- Maintenance Dialog -->
-      <mdui-dialog 
-        close-on-overlay-click 
-        class="maintenance-dialog"
-        icon="build"
-        headline="站点维护中">
-        <div class="dialog-content">
-          <p>CoHelper 论坛目前正在进行系统升级维护或重构。</p>
-          <p>您目前可能无法正常访问服务，或遇到不稳定的情况。</p>
-        </div>
-        <mdui-button slot="action" variant="text" class="cancel-maintenance">取消</mdui-button>
-        <mdui-button slot="action" variant="filled" class="proceed-maintenance">仍要访问</mdui-button>
-      </mdui-dialog>
-      <div class="page-footer">
-        <div class="footer-links">
-          <mdui-button variant="text" icon="home" href="https://blog.cohelper.tech/" target="_blank">博客主页</mdui-button>
-          <mdui-button variant="text" icon="forum" href="https://forum.cohelper.tech/" target="_blank">论坛</mdui-button>
-          <mdui-button variant="text" icon="code" href="https://github.com/ecomter" target="_blank">GitHub</mdui-button>
-          <mdui-button variant="text" icon="mail" href="mailto:t1472580369@outlook.com">联系我</mdui-button>
-        </div>
-        <mdui-divider></mdui-divider>
-        <div class="footer-links">
-          <mdui-button variant="text" icon="functions" href="https://icp.gov.moe/?keyword=20220539">萌ICP备20220539号</mdui-button>
-        </div>
-        <p class="footer-text">© 2022-2025 ecomter. All rights reserved. | Powered by MDUI 2</p>
-      </div>
-      <mdui-dialog icon="info" headline="关于本站" close-on-esc class="about-me">
-        <div class="about-content">
-          
-          <!-- Avatar & Branding -->
-          <div class="about-brand">
-            <img src="https://img1.tucang.cc/api/image/show/7629efd7d505bf0150a6561ac7e29c0a" 
-                 class="about-avatar"
-                 alt="ecomter">
-            <div class="about-title">ecomter 导航站</div>
-          </div>
-
-          <!-- Badges -->
-          <div class="about-badges">
-            <mdui-chip elevated icon="build_circle--outlined">基于 mdui 2</mdui-chip>
-            <mdui-chip elevated icon="update--outlined">v26.2 版本</mdui-chip>
-            <mdui-chip elevated icon="dns--outlined">自托管</mdui-chip>
-          </div>
-
-          <!-- Description -->
-          <div class="about-description">
-            <p class="about-lead">欢迎来到我的数字花园 😆</p>
-            <p class="about-paragraph">
-              这里汇集了我的博客文章、实用工具、UWP 开发项目以及系统优化心得。这个小站致力于分享 Windows 平台的技术折腾、开发经验。
-            </p>
-            <p class="about-paragraph about-paragraph-followup">
-              无论你是偶尔路过的访客，还是寻找特定解决方案的技术爱好者，都希望这里的内容能对你有所帮助。人生就是一场不断的 Debug 过程，保持好奇，享受探索。
-            </p>
-          </div>
-          
-          <mdui-divider class="about-divider"></mdui-divider>
-
-          <!-- Footer Info -->
-          <div class="about-footnote">
-             <p class="about-footnote-line">CoHelper 非盈利项目 | 持续更新中</p>
-             <p class="about-footnote-line about-footnote-line-followup">Copyright © 2022-2026 ecomter</p>
-          </div>
-        </div>
-    
-        <mdui-button slot="action" variant="text" icon="mail--outlined" id="btn-feedback">反馈建议</mdui-button>
-        <mdui-button slot="action" variant="filled" class="close-about">关闭</mdui-button>
-      </mdui-dialog>
-
-      <!-- Color Picker Dialog -->
-      <mdui-dialog 
-        close-on-overlay-click 
-        headline="选择主题色" 
-        class="color-picker-dialog"
-        close-on-esc>
-          <div class="color-grid">
-           <!-- Colors will be injected by JS -->
-        </div>
-        <mdui-button slot="action" variant="text" class="reset-color-picker">恢复默认</mdui-button>
-        <mdui-button slot="action" variant="text" class="close-color-picker">取消</mdui-button>
-      </mdui-dialog>
-    </main>
-
-    <!-- Snackbar for notifications -->
-    <mdui-snackbar class="app-snackbar" placement="bottom" closeable></mdui-snackbar>
-  </mdui-layout>
-  <mdui-fab extended class="open-about-me" id="info" icon="info--outlined">关于</mdui-fab>
   <script defer src="assets/js/site-config.js"></script>
   <script defer src="assets/js/site-ui.js"></script>
+</head>
+<body id="top">
+  <div class="startup" role="status" aria-label="页面加载中" hidden>
+    <mdui-circular-progress></mdui-circular-progress>
+  </div>
+  <script>
+    (() => {
+      const indicator = document.currentScript.previousElementSibling;
+      const show = setTimeout(() => indicator.hidden = false, 150);
+      function finish() {
+        clearTimeout(show);
+        indicator.remove();
+      }
+      const limit = setTimeout(finish, 4000);
+      document.addEventListener("DOMContentLoaded", () => {
+        clearTimeout(limit);
+        finish();
+      }, { once: true });
+    })();
+  </script>
+  <header>
+    <mdui-top-app-bar scroll-behavior="elevate">
+      <div class="bar-content">
+        <a class="brand" href="#top"><img src="assets/mark.svg" width="32" height="32" alt="">ecomter</a>
+        <nav aria-label="主导航">
+          <mdui-button variant="text" href="#posts">文章</mdui-button>
+          <mdui-button variant="text" href="#project">项目</mdui-button>
+          <mdui-button variant="text" href="#about">关于</mdui-button>
+        </nav>
+        <mdui-button-icon id="palette" icon="palette--outlined" title="主题色" aria-label="主题色"></mdui-button-icon>
+        <mdui-button-icon id="mode" icon="brightness_auto" aria-label="切换明暗模式"></mdui-button-icon>
+      </div>
+    </mdui-top-app-bar>
+  </header>
+  <mdui-dialog id="colors" headline="选择主题色" close-on-overlay-click close-on-esc>
+    <div class="swatches"></div>
+    <mdui-button slot="action" variant="text" id="reset" icon="shuffle">随机换色</mdui-button>
+    <mdui-button slot="action" variant="text" id="close">关闭</mdui-button>
+  </mdui-dialog>
+  <mdui-snackbar class="app-snackbar"></mdui-snackbar>
+  <main>
+    <section class="hero" id="about">
+      <div>
+        <h1>你好，我是 <strong>ecomter</strong></h1>
+        <p>我写 Windows 和云计算的实践笔记，<br>也用 C# 和 UWP 做些顺手的小工具。</p>
+        <div class="actions">
+          <mdui-button href="#posts" icon="menu_book">阅读文章</mdui-button>
+          <mdui-button variant="outlined" href="https://github.com/ecomter"><svg slot="icon" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.21.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.69.83.58A12 12 0 0 0 12 0"/></svg>GitHub</mdui-button>
+        </div>
+      </div>
+      <div class="art" aria-hidden="true">
+        <div class="face"></div>
+        <div class="motifs">
+          <mdui-icon name="edit"></mdui-icon>
+          <mdui-icon name="code"></mdui-icon>
+        </div>
+      </div>
+    </section>
+    <mdui-card variant="filled" class="quote">
+      <h2><mdui-icon name="format_quote"></mdui-icon>每日一言</h2>
+      <div class="quote-body" role="status" aria-live="polite" aria-atomic="true">
+        <div id="quote-loading">
+          <mdui-circular-progress aria-hidden="true"></mdui-circular-progress>
+          正在获取一言…
+        </div>
+        <p id="card-quote-text"></p>
+        <small id="card-quote-author" hidden></small>
+      </div>
+      <div class="quote-actions">
+        <mdui-button-icon id="btn-copy-quote" disabled icon="content_copy" aria-label="复制一言" title="复制"></mdui-button-icon>
+        <mdui-button-icon id="btn-refresh-quote" disabled icon="refresh" aria-label="换一句" title="换一句"></mdui-button-icon>
+      </div>
+    </mdui-card>
+    <div class="columns">
+      <section id="posts">
+        <div class="heading">
+          <h2>精选文章</h2>
+          <mdui-button variant="text" end-icon="arrow_forward" href="https://blog.cohelper.tech/">全部文章</mdui-button>
+        </div>
+        <mdui-list class="posts">
+          <mdui-list-item href="https://blog.cohelper.tech/259/" end-icon="arrow_outward">
+            <mdui-icon slot="icon" class="badge" name="desktop_windows"></mdui-icon>
+            <div><small>Windows · 系统维护</small><h3>用 DISM 和 SFC 修复 Windows 系统</h3></div>
+            <p slot="description">系统还能正常启动时，如何检查并修复损坏的系统文件。</p>
+          </mdui-list-item>
+          <mdui-list-item href="https://blog.cohelper.tech/161/" end-icon="arrow_outward">
+            <mdui-icon slot="icon" class="badge" name="cloud_queue"></mdui-icon>
+            <div><small>Azure · 虚拟机</small><h3>在 Azure 上从 Windows Server 升级到 Windows 11</h3></div>
+            <p slot="description">为了使用 WSL 镜像网络和开发 UWP 应用，我给虚拟机换了系统。</p>
+          </mdui-list-item>
+        </mdui-list>
+      </section>
+      <aside>
+        <section id="project">
+          <h2>我的项目</h2>
+          <mdui-card variant="filled" class="project">
+            <h3><mdui-icon name="widgets"></mdui-icon>eComBox</h3>
+            <p>一个 Windows 工具箱，集成日期倒计时、三角形计算器和连续翻译。</p>
+            <div class="actions">
+              <mdui-button href="https://apps.microsoft.com/detail/9pgd590pn8c3?wt.mc_id=studentamb_215484" icon="download">商店下载</mdui-button>
+              <mdui-button variant="text" href="https://github.com/ecomter/eComBox" end-icon="arrow_outward">源码</mdui-button>
+            </div>
+          </mdui-card>
+        </section>
+      </aside>
+    </div>
+    <section id="tools" aria-labelledby="tool-heading">
+      <div class="heading">
+        <h2 id="tool-heading">哈希与加密</h2>
+        <mdui-button variant="text" href="tools.html" target="_blank" rel="noopener" end-icon="open_in_new">独立打开</mdui-button>
+      </div>
+      <div class="tool-stage">
+        <div id="tool-status" role="status">
+          <mdui-circular-progress aria-label="工具加载中"></mdui-circular-progress>
+          <span hidden>工具加载时间较长，请稍候或独立打开。</span>
+        </div>
+        <iframe title="哈希与加密工具" id="tool-frame" src="tools.html#panel"></iframe>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="signature">
+      <img src="assets/mark.svg" width="32" height="32" alt="">
+      <span>© ecomter</span>
+    </div>
+    <div class="footer-links">
+      <mdui-button variant="text" icon="code" href="https://github.com/ecomter">GitHub</mdui-button>
+      <mdui-button variant="text" icon="mail--outlined" href="mailto:t1472580369@outlook.com">联系我</mdui-button>
+    </div>
+    <mdui-button-icon variant="tonal" icon="arrow_upward" href="#top" title="返回顶部" aria-label="返回顶部"></mdui-button-icon>
+    <mdui-divider></mdui-divider>
+    <a class="icp" href="https://icp.gov.moe/?keyword=20220539">萌ICP备20220539号 <mdui-icon name="arrow_outward"></mdui-icon></a>
+  </footer>
   <script defer src="assets/js/app.js"></script>
-  <!-- Structured Data -->
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "ecomter 导航站",
-    "alternateName": "ecomter 的小博客",
-    "url": "https://blog.cohelper.tech/",
-    "inLanguage": "zh-CN",
-    "description": "ecomter 的博客导航站点：收录个人博客、工具分享、技术教程与系统优化等内容。",
-    "potentialAction": {
-      "@type": "SearchAction",
-      "target": "https://blog.cohelper.tech/?s={search_term_string}",
-      "query-input": "required name=search_term_string"
-    }
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "name": "ecomter",
-    "url": "https://blog.cohelper.tech/",
-    "image": "https://img1.tucang.cc/api/image/show/7629efd7d505bf0150a6561ac7e29c0a",
-    "sameAs": [
-      "https://github.com/ecomter",
-      "https://blog.cohelper.tech/",
-      "https://cohelper.tech/"
-    ],
-    "jobTitle": "Developer",
-    "worksFor": {
-      "@type": "Organization",
-      "name": "CoHelper"
-    }
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    "itemListElement": [
-      {
-        "@type": "ListItem",
-        "position": 1,
-        "name": "博客主页",
-        "item": "https://blog.cohelper.tech/"
-      },
-      {
-        "@type": "ListItem",
-        "position": 2,
-        "name": "CoHelper 论坛",
-        "item": "https://cohelper.tech/"
-      }
-    ]
-  }
-  </script>
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "SiteNavigationElement",
-    "name": "导航列表",
-    "hasPart": [
-      {
-        "@type": "WebPage",
-        "name": "博客主页",
-        "url": "https://blog.cohelper.tech/"
-      },
-      {
-        "@type": "WebPage", 
-        "name": "CoHelper 论坛",
-        "url": "https://cohelper.tech/"
-      },
-      {
-        "@type": "SoftwareApplication",
-        "name": "eComBox",
-        "url": "https://apps.microsoft.com/detail/9pgd590pn8c3",
-        "applicationCategory": "UtilitiesApplication",
-        "operatingSystem": "Microsoft Windows 10+"
-      }
-    ]
-  }
-  </script>
-<!-- Crypto libs (crypto-js / sm-crypto) are loaded on demand by app.js the first time a
-     hash/encrypt button is used, so they never block or compete on the initial load. -->
 <!-- AdSense loaded lazily after the page is interactive / idle so it never blocks first paint. -->
 <script>
   (function () {
+    if (location.protocol !== 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname)) return;
     var loaded = false;
     function loadAds() {
       if (loaded) return;
@@ -487,4 +176,3 @@
 </script>
 </body>
 </html>
-

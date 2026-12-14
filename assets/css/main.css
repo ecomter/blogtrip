@@ -1,919 +1,236 @@
-/* Self-hosted Material Icons fonts (avoids blocked/slow Google Fonts, esp. in CN).
-   Used by mdui-icon: name="xxx" -> "Material Icons", name="xxx--outlined" -> "Material Icons Outlined".
-   font-display: block so no ligature name text flashes before the (local) font loads. */
 @font-face {
-    font-family: 'Material Icons';
-    font-style: normal;
-    font-weight: 400;
-    font-display: block;
-    src: url(../fonts/material-icons.woff2) format('woff2');
-}
-@font-face {
-    font-family: 'Material Icons Outlined';
-    font-style: normal;
-    font-weight: 400;
-    font-display: block;
-    src: url(../fonts/material-icons-outlined.woff2) format('woff2');
+  font-family: 'Material Icons';
+  src: url(../fonts/material-icons.woff2) format('woff2');
+  font-display: block;
 }
 
+@font-face {
+  font-family: 'Material Icons Outlined';
+  src: url(../fonts/material-icons-outlined.woff2) format('woff2');
+  font-display: block;
+}
+
+* { box-sizing: border-box; }
 body {
-    margin: 0;
-    font-family: "Roboto", "Noto Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
-    /* Use standard surface color for main background */
-    background-color: rgb(var(--mdui-color-surface));
-    /* subtle radial gradient for depth without "dirtiness" */
-    background-image: radial-gradient(circle at 50% 0%, rgba(var(--mdui-color-primary), 0.05) 0%, transparent 60%);
-    background-attachment: fixed;
-    color: rgb(var(--mdui-color-on-surface));
-    min-height: 100vh;
-    transition: background-color 0.5s cubic-bezier(0.2, 0, 0, 1);
-    
-    /* Material Typography Defaults */
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    line-height: 1.5;
-    letter-spacing: 0.01em;
-  }
-
-  body::before,
-  body::after {
-    content: "";
-    position: fixed;
-    z-index: -1;
-    border-radius: 999px;
-    filter: blur(64px);
-    opacity: 0.32;
-    pointer-events: none;
-  }
-
-  body::before {
-    width: 340px;
-    height: 340px;
-    top: -110px;
-    left: -90px;
-    background: radial-gradient(circle, rgba(var(--mdui-color-primary), 0.42) 0%, rgba(var(--mdui-color-primary), 0) 72%);
-  }
-
-  body::after {
-    width: 300px;
-    height: 300px;
-    right: -80px;
-    bottom: -110px;
-    background: radial-gradient(circle, rgba(var(--mdui-color-tertiary), 0.34) 0%, rgba(var(--mdui-color-tertiary), 0) 72%);
-  }
-
-  /* MD3 accessibility: a clearly visible keyboard focus indicator on every
-     interactive surface. Pointer interaction still relies on state layers only. */
-  :focus-visible {
-    outline: 2px solid rgb(var(--mdui-color-primary));
-    outline-offset: 2px;
-    border-radius: var(--mdui-shape-corner-small);
-  }
-
-  .status-box:focus-visible {
-    outline-offset: 3px;
-  }
-
-  mdui-layout.app-shell {
-    min-height: 100vh;
-    position: relative;
-    isolation: isolate;
-  }
-
-  .app-bar {
-    /* More transparent, glass-like app bar */
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    background-color: rgba(var(--mdui-color-surface), 0.85);
-    border-bottom: 1px solid rgba(var(--mdui-color-outline-variant), 0.3);
-  }
-
-  .app-bar-spacer {
-    flex-grow: 1;
-  }
-
-  .page-content {
-    max-width: 1080px;
-    margin: 80px auto 48px;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .page-intro {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-  }
-
-  .page-title {
-    font-size: var(--mdui-typescale-headline-large-size);
-    line-height: var(--mdui-typescale-headline-large-line-height);
-    font-weight: var(--mdui-typescale-headline-large-weight);
-    letter-spacing: var(--mdui-typescale-headline-large-tracking);
-    color: rgb(var(--mdui-color-on-surface));
-    margin: 0;
-    text-wrap: balance;
-  }
-
-  .page-subtitle {
-    margin: 0;
-    max-width: 700px;
-    color: rgb(var(--mdui-color-on-surface-variant));
-    font-size: var(--mdui-typescale-body-large-size);
-    line-height: var(--mdui-typescale-body-large-line-height);
-  }
-
-  .page-section {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  /* Quick links row */
-  .quick-links {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 8px;
-  }
-
-  .quick-links mdui-chip {
-    transition: transform 0.25s var(--mdui-motion-easing-emphasized), box-shadow 0.25s var(--mdui-motion-easing-emphasized);
-  }
-
-  .quick-links mdui-chip:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--mdui-elevation-level2);
-  }
-
-  .cards-grid {
-    max-width: 1200px;
-    margin: 0 auto;
-  }
-
-  /* Masonry layout styles (controlled by JS) */
-  .masonry-layout {
-    display: flex;
-    gap: 24px;
-    align-items: flex-start;
-  }
-
-  .masonry-column {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    min-width: 0;
-  }
-
-  /* MD3 Elevated Card: surface-container-low + tonal elevation, no outline.
-     Reference: m3.material.io/components/cards/specs (Elevated card, level 1 resting). */
-  mdui-card.dashboard-card {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    min-height: 100px;
-    padding: 24px;
-    border-radius: var(--mdui-shape-corner-large);
-    background-color: rgb(var(--mdui-color-surface-container-low));
-    border: none;
-    box-shadow: var(--mdui-elevation-level1);
-    transition:
-      box-shadow 0.28s var(--mdui-motion-easing-standard),
-      background-color 0.28s var(--mdui-motion-easing-standard),
-      transform 0.28s var(--mdui-motion-easing-emphasized);
-    width: 100%;
-    break-inside: avoid;
-    margin-bottom: 16px;
-    animation: card-enter 0.55s var(--mdui-motion-easing-emphasized-decelerate) both;
-  }
-
-  mdui-card.dashboard-card:nth-child(2n) {
-    animation-delay: 0.05s;
-  }
-
-  mdui-card.dashboard-card:nth-child(3n) {
-    animation-delay: 0.1s;
-  }
-
-  /* MD3 state expressed as a tonal surface step (reliable on the shadow-DOM host,
-     where overlay pseudo-elements/inset shadows can be covered by mdui's internal
-     wrapper): hover raises one tonal step + elevation level 2, pressed goes higher. */
-  mdui-card.dashboard-card:hover {
-    background-color: rgb(var(--mdui-color-surface-container));
-    box-shadow: var(--mdui-elevation-level2);
-    transform: translateY(-2px);
-  }
-
-  /* Disable transform on interactive cards to reduce motion sickness/annoyance */
-  mdui-card.dashboard-card.static-card:hover {
-    transform: none;
-  }
-
-  mdui-card.dashboard-card:active {
-    background-color: rgb(var(--mdui-color-surface-container-high));
-    box-shadow: var(--mdui-elevation-level1);
-    transform: scale(0.985);
-    transition-duration: 0.1s;
-  }
-
-  .card-heading {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    color: rgb(var(--mdui-color-primary));
-    font-weight: var(--mdui-typescale-title-medium-weight);
-    letter-spacing: var(--mdui-typescale-title-medium-tracking);
-    line-height: 1.2;
-  }
-
-  .card-heading span {
-    color: rgb(var(--mdui-color-on-surface-variant));
-  }
-
-  .card-heading mdui-icon {
-    color: inherit;
-  }
-
-  .dialog-loading {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    padding: 8px 0;
-  }
-
-  .dialog-loading-text {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    color: rgb(var(--mdui-color-on-surface-variant));
-  }
-
-  .dialog-loading-text #hitokoto_text {
-    margin: 0;
-    font-size: var(--mdui-typescale-body-medium-size);
-    line-height: var(--mdui-typescale-body-medium-line-height);
-    color: rgb(var(--mdui-color-on-surface));
-    text-decoration: none;
-    cursor: pointer;
-  }
-  
-  .dialog-loading-text #hitokoto_text:hover {
-    text-decoration: underline;
-  }
-
-  .dialog-loading-text span {
-    font-size: var(--mdui-typescale-body-small-size);
-    line-height: var(--mdui-typescale-body-small-line-height);
-  }
-
-  .nav-text, .nav-textw {
-    margin: 0;
-    color: rgb(var(--mdui-color-on-surface-variant));
-    font-size: var(--mdui-typescale-body-medium-size);
-    line-height: var(--mdui-typescale-body-medium-line-height);
-    font-weight: var(--mdui-typescale-body-medium-weight);
-    letter-spacing: var(--mdui-typescale-body-medium-tracking);
-  }
-
-  #temperature {
-    margin: 0;
-    font-size: var(--mdui-typescale-display-small-size);
-    line-height: var(--mdui-typescale-display-small-line-height);
-    font-weight: var(--mdui-typescale-display-small-weight);
-    color: rgb(var(--mdui-color-on-surface));
-  }
-
-  #weather {
-    margin: 0;
-    color: rgb(var(--mdui-color-on-surface-variant));
-  }
-
-  .button-stack {
-    display: grid;
-    gap: 12px;
-  }
-
-  mdui-card.dashboard-card > .nav-text {
-    margin-top: -2px;
-  }
-
-  .project-list {
-    display: grid;
-    gap: 14px;
-  }
-
-  .project-item {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 14px 0;
-    border-top: 1px solid rgba(var(--mdui-color-outline-variant), 0.42);
-  }
-
-  .project-item:first-child {
-    border-top: none;
-    padding-top: 0;
-  }
-
-  .project-title {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    font-size: var(--mdui-typescale-title-medium-size);
-    line-height: var(--mdui-typescale-title-medium-line-height);
-    font-weight: var(--mdui-typescale-title-medium-weight);
-    color: rgb(var(--mdui-color-on-surface));
-    letter-spacing: var(--mdui-typescale-title-medium-tracking);
-  }
-
-  .project-desc {
-    margin: 0;
-    color: rgb(var(--mdui-color-on-surface-variant));
-    line-height: var(--mdui-typescale-body-medium-line-height);
-    font-size: var(--mdui-typescale-body-medium-size);
-  }
-
-  .nav-action {
-    justify-content: space-between;
-    width: 100%;
-    text-transform: none;
-    align-items: center;
-    margin-top: 2px;
-  }
-
-  .page-footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 16px;
-    padding-top: 24px;
-    border-top: 1px solid rgba(var(--mdui-color-outline-variant), 0.3);
-  }
-
-  .footer-links {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .footer-text {
-    margin: 0;
-    font-size: var(--mdui-typescale-body-small-size);
-    color: rgb(var(--mdui-color-on-surface-variant));
-    text-align: center;
-  }
-
-  #info {
-    position: fixed;
-    right: 24px;
-    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
-    padding: 4px;
-    box-shadow: var(--mdui-elevation-level3);
-    z-index: 2500;
-    pointer-events: auto;
-  }
-
-  /* Resource grid styles */
-  .resource-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-  }
-
-  /* Tech Stack Grid */
-  .tech-stack-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .resource-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 16px 8px;
-    gap: 8px;
-    text-decoration: none;
-    border-radius: var(--mdui-shape-corner-large);
-    background-color: rgb(var(--mdui-color-surface-container-high));
-    transition: background-color 0.2s ease;
-  }
-
-  .resource-item:hover {
-    background-color: rgb(var(--mdui-color-surface-container-highest));
-  }
-
-  .resource-item:active {
-    transform: scale(0.96);
-    background-color: rgb(var(--mdui-color-secondary-container));
-    transition-duration: 0.1s;
-  }
-
-  .resource-icon {
-    font-size: 28px;
-    color: rgb(var(--mdui-color-primary));
-  }
-
-  .resource-label {
-    font-size: var(--mdui-typescale-label-medium-size);
-    color: rgb(var(--mdui-color-on-surface));
-    text-align: center;
-  }
-
-  .status-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 0;
-  }
-
-  .status-card {
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .status-controls {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 16px;
-    margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid rgba(var(--mdui-color-outline-variant), 0.35);
-  }
-
-  .status-meta {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .status-meta-label {
-    font-size: 12px;
-    color: rgb(var(--mdui-color-on-surface-variant));
-  }
-
-  .status-meta-value {
-    font-size: 14px;
-    font-weight: 500;
-  }
-
-  .theme-actions {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-  }
-
-  .theme-selector.theme-selector-inline {
-    width: auto;
-  }
-
-  /* MD3 tonal surfaces: each state maps to a semantic *-container / on-*-container
-     color-role pair so contrast holds up in both light and dark schemes. */
-  .status-box {
-    padding: 14px;
-    border-radius: var(--mdui-shape-corner-large);
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    border: none;
-    transition:
-      background-color 0.28s var(--mdui-motion-easing-standard),
-      color 0.28s var(--mdui-motion-easing-standard);
-  }
-
-  .status-ok-bg {
-    background-color: rgb(var(--mdui-color-primary-container));
-    color: rgb(var(--mdui-color-on-primary-container));
-  }
-
-  .status-warn-bg {
-    background-color: rgb(var(--mdui-color-error-container));
-    color: rgb(var(--mdui-color-on-error-container));
-  }
-
-  .status-checking-bg {
-    background-color: rgb(var(--mdui-color-secondary-container));
-    color: rgb(var(--mdui-color-on-secondary-container));
-  }
-
-  .status-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .status-name {
-    font-size: var(--mdui-typescale-label-medium-size);
-    font-weight: 500;
-  }
-
-  .status-dot-icon {
-    font-size: 18px;
-  }
-
-  .status-dot-icon.is-spinning {
-    animation: status-spin 1s linear infinite;
-  }
-
-  .status-value {
-    font-size: var(--mdui-typescale-body-medium-size);
-    font-weight: 600;
-  }
-
-  @keyframes status-spin {
-    from {
-      transform: rotate(0deg);
-    }
-
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  /* Quote Card Styles — MD3 filled tonal card using the secondary-container role,
-     giving the "featured" quote a distinct but harmonious tonal surface. */
-  .quote-card {
-    background-color: rgb(var(--mdui-color-secondary-container));
-    color: rgb(var(--mdui-color-on-secondary-container));
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* Keep the quote card's tonal identity on hover/press instead of the neutral
-     surface steps used by the default elevated cards. */
-  mdui-card.quote-card:hover,
-  mdui-card.quote-card:active {
-    background-color: rgb(var(--mdui-color-secondary-container));
-  }
-
-  .quote-card .card-heading,
-  .quote-card .card-heading span,
-  .quote-card .card-heading mdui-icon {
-    color: rgb(var(--mdui-color-on-secondary-container));
-  }
-
-  .quote-content {
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    padding: 2px 0 0;
-    flex: 1;
-    justify-content: space-between;
-  }
-
-  .quote-text {
-    margin: 0;
-    font-size: var(--mdui-typescale-title-large-size);
-    line-height: var(--mdui-typescale-title-large-line-height);
-    font-weight: 450;
-    color: rgb(var(--mdui-color-on-secondary-container));
-    /* Quote decoration keyed to the container's on-color for contrast */
-    padding-left: 16px;
-    border-left: 4px solid rgb(var(--mdui-color-on-secondary-container));
-    text-wrap: pretty;
-  }
-
-  .quote-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 0;
-    padding-top: 12px;
-    border-top: 1px solid rgba(var(--mdui-color-on-secondary-container), 0.25);
-    gap: 12px;
-  }
-
-  .quote-source {
-    margin: 0;
-    font-size: var(--mdui-typescale-body-medium-size);
-    color: rgba(var(--mdui-color-on-secondary-container), 0.85);
-    line-height: 1.4;
-  }
-
-  /* Compact actions */
-  .quote-actions {
-    display: flex;
-    gap: 0; /* Button icons have their own padding */
-    align-items: center;
-  }
-
-  .quote-actions mdui-button-icon {
-    color: rgb(var(--mdui-color-on-secondary-container));
-  }
-
-  /* Tool Card Styles */
-  .tool-inputs {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
-  
-  .tool-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-top: 4px;
-  }
-  
-  .tool-actions mdui-chip {
-    cursor: pointer;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-  }
-
-  .tool-actions mdui-chip:hover {
-    transform: translateY(-1px);
-    box-shadow: var(--mdui-elevation-level1);
-  }
-
-  .tool-output {
-    margin-top: 12px;
-    padding: 0 12px;
-    /* One tonal step above the surface-container-low card for MD3 hierarchy */
-    background-color: rgb(var(--mdui-color-surface-container-high));
-    border-radius: var(--mdui-shape-corner-medium);
-    cursor: pointer;
-    border: none;
-    box-sizing: border-box;
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-    max-height: 0;
-    overflow: hidden;
-    transform: translateY(4px);
-    transition: background-color 0.2s, opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease, max-height 0.22s ease, padding 0.22s ease, margin-top 0.22s ease;
-  }
-
-  .tool-output.is-visible {
-    margin-top: 12px;
-    padding: 12px;
-    opacity: 1;
-    visibility: visible;
-    pointer-events: auto;
-    transform: translateY(0);
-    max-height: 240px;
-  }
-
-  .tool-output:hover {
-    background-color: rgb(var(--mdui-color-surface-container-highest));
-  }
-  
-  .output-label {
-    font-size: var(--mdui-typescale-body-small-size);
-    color: rgb(var(--mdui-color-on-surface-variant));
-    display: block;
-    margin-bottom: 6px;
-  }
-  
-  .output-text {
-    margin: 0;
-    word-break: break-all;
-    color: rgb(var(--mdui-color-on-surface));
-    font-size: var(--mdui-typescale-body-medium-size);
-    line-height: 1.55;
-  }
-
-  .font-mono {
-    font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
-  }
-
-  /* Theme switch section */
-  .theme-switch-section {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 16px;
-  }
-
-  .theme-label {
-    font-size: var(--mdui-typescale-label-large-size);
-    font-weight: var(--mdui-typescale-label-large-weight);
-    color: rgb(var(--mdui-color-on-surface));
-  }
-
-  .theme-selector {
-    width: 100%;
-  }
-
-  .about-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 20px;
-    padding: 10px 0;
-  }
-
-  .about-brand {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-  }
-
-  .about-avatar {
-    width: 72px;
-    height: 72px;
-    border-radius: 50%;
-    box-shadow: var(--mdui-elevation-level1);
-  }
-
-  .about-title {
-    font-size: var(--mdui-typescale-title-large-size);
-    font-weight: 700;
-  }
-
-  .about-badges {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .about-description {
-    text-align: center;
-    color: rgb(var(--mdui-color-on-surface));
-    line-height: 1.6;
-    max-width: 400px;
-  }
-
-  .about-lead {
-    margin: 0 0 12px;
-    font-weight: bold;
-  }
-
-  .about-paragraph {
-    margin: 0;
-    color: rgb(var(--mdui-color-on-surface-variant));
-    font-size: var(--mdui-typescale-body-medium-size);
-  }
-
-  .about-paragraph-followup {
-    margin-top: 12px;
-  }
-
-  .about-divider {
-    width: 100%;
-  }
-
-  .about-footnote {
-    text-align: center;
-    color: rgb(var(--mdui-color-on-surface-variant));
-    font-size: var(--mdui-typescale-body-small-size);
-  }
-
-  .about-footnote-line {
-    margin: 0;
-  }
-
-  .about-footnote-line-followup {
-    margin-top: 4px;
-  }
-
-  .color-grid {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 16px;
-    padding: 12px 4px;
-    justify-items: center;
-  }
-
-  .theme-selector mdui-segmented-button {
-    flex: 1;
-  }
-
-  @keyframes card-enter {
-    from {
-      opacity: 0;
-      transform: translateY(12px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    body::before,
-    body::after {
-      display: none;
-    }
-
-    mdui-card.dashboard-card {
-      transition: none;
-      animation: none;
-    }
-
-    mdui-card.dashboard-card:hover {
-      transform: none;
-    }
-  }
-
-  @media screen and (max-width:800px) {
-    .page-content {
-      margin: 80px 0 96px;
-      padding: 0 16px 96px;
-    }
-
-    .page-subtitle {
-      max-width: none;
-      font-size: var(--mdui-typescale-body-medium-size);
-    }
-
-    .cards-grid {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 20px;
-    }
-
-    #info {
-      right: 16px;
-      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-    }
-
-    .resource-grid {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .theme-selector {
-      flex-wrap: wrap;
-    }
-
-    .status-controls {
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
-    }
-  }
-
-  /* Page Loader */
-  #page-loader {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    background-color: rgb(var(--mdui-color-surface));
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    opacity: 1;
-    transition: opacity 0.4s cubic-bezier(0.4, 0.0, 0.2, 1), visibility 0.4s;
-  }
-
-  .page-loader-content {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-
-  /* Pure-CSS spinner so the loader works before mdui.js finishes loading (bad network). */
-  .page-loader-spinner {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 4px solid rgba(var(--mdui-color-primary), 0.2);
-    border-top-color: rgb(var(--mdui-color-primary));
-    animation: page-loader-spin 0.8s linear infinite;
-  }
-
-  @keyframes page-loader-spin {
-    to {
-      transform: rotate(360deg);
-    }
-  }
-
-  .page-loader-caption {
-    margin: 0;
-    color: rgb(var(--mdui-color-on-surface-variant));
-    font-size: var(--mdui-typescale-body-medium-size);
-    letter-spacing: 0.08em;
-    opacity: 0;
-    transform: translateY(2px);
-    animation: loader-caption-fade 0.35s ease-out 0.08s forwards;
-  }
-
-  @keyframes loader-caption-fade {
-    from {
-      opacity: 0;
-      transform: translateY(2px);
-    }
-
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  #page-loader.hidden {
-    opacity: 0;
-    visibility: hidden;
-    pointer-events: none;
-  }
+  --primary: rgb(var(--mdui-color-primary));
+  --muted: rgb(var(--mdui-color-on-surface-variant));
+  --panel: rgb(var(--mdui-color-surface-container));
+  --ease: cubic-bezier(.2, 1.15, .4, 1);
+  margin: 0;
+
+  color: rgb(var(--mdui-color-on-surface));
+  background: rgb(var(--mdui-color-surface-container-low));
+  font: 16px/1.65 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+h1,h2,h3,p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
+mdui-icon { font-size: 1.25em; flex-shrink: 0; }
+
+html { scroll-padding-top: 80px; }
+.startup:not([hidden]), #tool-status:not([hidden]) {
+  display: grid;
+  place-items: center;
+  inset: 0;
+  color: var(--primary);
+}
+.startup {
+  position: fixed;
+  z-index: 9999;
+  background: rgb(var(--mdui-color-surface));
+}
+/* The component library may itself be the resource still loading. */
+.startup mdui-circular-progress:not(:defined) {
+  width: 42px;
+  height: 42px;
+  border: 4px solid rgb(var(--mdui-color-primary-container));
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: startup-spin .8s linear infinite;
+}
+@keyframes startup-spin { to { transform: rotate(1turn); } }
+#tools { margin-top: 28px; }
+.tool-stage {
+  position: relative;
+  margin-top: 12px;
+  background: var(--panel);
+  border-radius: 24px;
+  padding: 14px 22px 10px;
+}
+#tool-status { position: absolute; text-align: center; }
+#tool-status [hidden] { display: none; }
+#tool-status mdui-circular-progress { animation: progress-appear .15s step-end; }
+@keyframes progress-appear { from { opacity: 0; } to { opacity: 1; } }
+.bar-content, nav { display: flex; align-items: center; }
+.bar-content { width: min(1200px, 100%); margin: auto; padding-inline: 12px; gap: 4px; }
+nav { gap: 4px; margin-right: 12px; }
+nav mdui-button { font-size: 15px; }
+mdui-top-app-bar-title { margin-right: auto; }
+#tool-frame.ready { visibility: visible; }
+#tool-frame { visibility: hidden; display: block; width: 100%; height: 260px; border: 0; }
+/* MDUI sets the background on the themed document root as well as the body. */
+html.embedded { overflow: hidden; background-color: transparent; }
+.embedded header, .embedded footer, .embedded h1 { display: none; }
+.embedded body { background: transparent; padding: 0 !important; }
+.embedded .tools { padding: 6px 0 12px; margin: 0; width: 100%; max-width: none; background: transparent; }
+.brand,.actions,.heading,.project h3,footer { display: flex; align-items: center; }
+.brand { gap: 10px; font-size: 22px; font-weight: 500; margin-right: auto; }
+main,footer { max-width: 1200px; margin: auto; width: calc(100% - 32px); }
+main { background: rgb(var(--mdui-color-surface)); border-radius: 32px; padding: 0 clamp(24px,4vw,64px) 40px; }
+.swatches { display: grid; grid-template-columns: repeat(5, 36px); gap: 12px; padding: 5px; }
+.swatches button { width: 36px; height: 36px; border: 0; border-radius: 50%; cursor: pointer; }
+.swatches [aria-pressed=true] { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 12px; }
+
+.hero { display: flex; align-items: center; justify-content: space-between; padding: 36px 2% 32px; }
+h1 { font-weight: 400; font-size: clamp(32px,4.3vw,60px); line-height: 1.25; letter-spacing: -.035em; }
+strong { color: var(--primary); font-weight: 600; }
+.hero p { font-size: clamp(16px,1.45vw,20px); color: var(--muted); margin: 16px 0 26px; }
+.actions { gap: 10px; }
+.hero mdui-button { height: 48px; font-size: 16px; }
+.hero mdui-button::part(button) { transition: border-radius .25s var(--ease); }
+.hero mdui-button:hover::part(button) { border-radius: 16px; }
+.art { width: 37%; max-width: 365px; display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.face { background: var(--primary); aspect-ratio: 1; mask: url(../desk.svg) center/contain no-repeat; transform: rotate(-12deg); transition: transform .45s var(--ease); }
+.art:hover .face { transform: rotate(8deg); }
+.motifs { display: grid; gap: 6px; grid-template-rows: 1fr 1fr; }
+.motifs mdui-icon, .badge { display: grid; place-items: center; }
+.motifs mdui-icon { width: 100%; height: 100%; font-size: clamp(40px,5vw,72px); background: rgb(var(--mdui-color-tertiary-container)); color: rgb(var(--mdui-color-on-tertiary-container)); border-radius: 50% 50% 50% 12%; }
+.motifs mdui-icon + mdui-icon { background: rgb(var(--mdui-color-primary-container)); color: rgb(var(--mdui-color-on-primary-container)); border-radius: 50%; }
+.columns { display: grid; grid-template-columns: minmax(0, 1.85fr) minmax(300px,1fr); gap: 28px; }
+h2 { font-size: 22px; font-weight: 500; line-height: 40px; margin-right: auto; }
+.heading,#project h2 { padding-left: 8px; }
+.posts { display: grid; gap: 3px; padding: 12px 0 0; }
+.posts mdui-list-item { background: var(--panel); border-radius: 5px; overflow: hidden; transition: border-radius .22s var(--ease); }
+.posts mdui-list-item:first-child { border-radius: 24px 24px 5px 5px; }
+.posts mdui-list-item:last-child { border-radius: 5px 5px 24px 24px; }
+.posts mdui-list-item:hover { border-radius: 18px; }
+.posts mdui-list-item::part(container) { padding: 20px; }
+.posts mdui-list-item::part(headline),.posts mdui-list-item::part(description) { display: block; white-space: normal; overflow: visible; }
+.posts mdui-list-item::part(icon) { margin-right: 16px; }
+.badge { width: 48px; height: 48px; border-radius: 50%; font-size: 24px; background: rgb(var(--mdui-color-primary-container)); color: rgb(var(--mdui-color-on-primary-container)); }
+small { font-size: 13px; color: var(--primary); font-weight: 500; }
+h3 { font-size: 19px; font-weight: 550; line-height: 1.45; margin: 5px 0; text-wrap: balance; }
+.columns p,.tools p { font-size: 15px; line-height: 1.6; color: var(--muted); }
+.project { display: block; width: 100%; border-radius: 24px; padding: 20px 22px; margin-top: 12px; }
+.project { background: rgb(var(--mdui-color-secondary-container)); color: rgb(var(--mdui-color-on-secondary-container)); }
+.project p { color: inherit; }
+.project h3 mdui-icon { color: var(--primary); }
+/* Use a low-chroma surface in dark mode, keeping the accent on the controls. */
+.mdui-theme-dark .project { background: var(--panel); color: rgb(var(--mdui-color-on-surface)); }
+.mdui-theme-dark .project p { color: var(--muted); }
+@media (prefers-color-scheme: dark) {
+  .mdui-theme-auto .project { background: var(--panel); color: rgb(var(--mdui-color-on-surface)); }
+  .mdui-theme-auto .project p { color: var(--muted); }
+}
+.project h3 { gap: 10px; margin: 0 0 10px; font-size: 22px; }
+.project .actions { margin-top: 18px; }
+.quote {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 22px;
+  width: 100%;
+  margin-bottom: 26px;
+  padding: 15px 18px 15px 24px;
+  border-radius: 24px;
+  background: rgb(var(--mdui-color-primary-container));
+  color: rgb(var(--mdui-color-on-primary-container));
+}
+.quote h2,.quote-actions,.signature,.icp { display: flex; align-items: center; }
+.quote h2 { gap: 8px; font-size: 16px; font-weight: 600; }
+.quote h2 mdui-icon { font-size: 28px; }
+.quote-body { display: grid; align-content: center; min-height: 48px; padding-left: 22px; border-left: 1px solid currentColor; overflow-wrap: anywhere; }
+#quote-loading:not([hidden]) { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+#quote-loading mdui-circular-progress { width: 22px; height: 22px; }
+.quote-body small { color: inherit; opacity: .8; }
+.quote-body small::before { content: "— "; }
+footer {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  gap: 12px;
+  padding: 20px 28px;
+  margin-block: 16px 24px;
+  background: var(--panel);
+  border-radius: 28px;
+}
+.signature { gap: 10px; font-weight: 500; }
+footer:has(.footer-links) { grid-template-columns: 1fr auto auto; }
+.footer-links { display: flex; gap: 6px; flex-wrap: wrap; }
+footer mdui-divider, .icp { grid-column: 1 / -1; }
+.icp { gap: 4px; color: var(--muted); font-size: 13px; justify-self: start; }
+.icp:hover { color: var(--primary); text-decoration: underline; }
+.tools { max-width: 720px; margin: 24px auto; padding: 28px; }
+.tools h1 { font-size: 30px; margin-bottom: 10px; }
+.tools [hidden] { display: none !important; }
+.tool-toolbar, .tool-toolbar small, #hash-options, .tool-actions, .result-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.tool-toolbar, .result-heading { justify-content: space-between; }
+.tool-toolbar { margin-bottom: 16px; }
+.tool-toolbar small, #hash-options { color: var(--muted); font-size: 14px; }
+#hash-options { margin: -6px 0 10px; }
+#algorithm { display: flex; gap: 12px; }
+.tools mdui-text-field { display: block; width: 100%; }
+#tool-key, .tool-actions, #tool-output { margin-top: 16px; }
+#tool-error { color: rgb(var(--mdui-color-error)); margin-top: 10px; font-size: 14px; }
+#tool-output { padding: 8px 16px 16px; border-radius: 18px; background: rgb(var(--mdui-color-surface-container-highest)); }
+#tool-result { margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font: 15px/1.6 Consolas, monospace; user-select: all; }
+@media (max-width: 550px) {
+  main.tools { padding: 16px; }
+  .tool-toolbar small, #hash-options > span { display: none; }
+  #tool-mode, #algorithm { width: 100%; }
+  #tool-mode mdui-segmented-button { flex: 1; min-width: 0; font-size: 13px; }
+  #tool-mode mdui-segmented-button::part(button) { padding-inline: 4px; }
+  #algorithm { justify-content: space-between; gap: 0; }
+  #algorithm mdui-radio { font-size: 13px; }
+}
+@media (max-width: 980px) {
+  .columns { grid-template-columns: 1fr; }
+
+}
+@media (max-width: 760px) {
+  .bar-content { padding: 0; gap: 0; }
+  .brand { font-size: 19px; gap: 6px; }
+  .brand img { width: 26px; height: 26px; }
+  nav { gap: 0; margin-right: 0; }
+  nav mdui-button { min-width: 46px; font-size: 14px; }
+  nav mdui-button::part(button) { padding-inline: 8px; min-width: 46px; }
+  main { width: calc(100% - 16px); padding: 0 14px 22px; border-radius: 24px; }
+  .hero { flex-direction: column; text-align: center; padding: 24px 0 30px; }
+  .art { order: -1; width: 158px; margin-bottom: 16px; }
+  .hero p { font-size: 14px; margin: 12px 0 20px; }
+  .hero .actions { justify-content: center; gap: 8px; }
+  .hero mdui-button { height: 44px; font-size: 14px; }
+  .quote { grid-template-columns: 1fr auto; gap: 4px; padding: 10px 16px 16px; margin-bottom: 18px; }
+  .quote-body { grid-area: 2 / 1 / 3 / -1; border: 0; padding: 0 4px; font-size: 15px; }
+  .quote-actions { grid-area: 1 / 2; }
+  .posts mdui-list-item::part(container) { padding: 16px; }
+  .badge, .posts mdui-list-item::part(icon) { display: none; }
+  h2 { font-size: 20px; }
+  h3 { font-size: 17px; }
+  .posts p { font-size: 14px; }
+  footer { width: calc(100% - 16px); grid-template-columns: 1fr 1fr auto; gap: 6px; padding: 14px 16px; }
+  .signature { grid-column: 1 / 3; }
+  footer mdui-button-icon { grid-area: 1 / 3; }
+  footer mdui-button { justify-self: start; }
+  .tool-stage { padding: 10px 14px; }
+  .footer-links { grid-column: 1 / -1; gap: 2px; }
+  .footer-links mdui-button::part(button) { padding-inline: 10px; }
+  .icp { margin: 6px 0 0 8px; }
+}
+@media (max-width: 365px) {
+
+  nav mdui-button, nav mdui-button::part(button) { min-width: 40px; padding-inline: 0; }
+  .brand img { display: none; }
+  .bar-content mdui-button-icon { width: 36px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .startup mdui-circular-progress, #tool-status mdui-circular-progress, #quote-loading mdui-circular-progress {
+    display: none;
+  }
+  .startup::before { content: "页面加载中…"; }
+  #tool-status:has(mdui-circular-progress:not([hidden]))::before { content: "工具加载中…"; }
+  *, .hero mdui-button::part(button) { transition: none !important; }
+}
