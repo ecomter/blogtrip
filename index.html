@@ -4,11 +4,29 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="google-adsense-account" content="ca-pub-6393990555447663">
-  <title>ecomter · Windows 与开发笔记</title>
-  <meta name="description" content="我是 ecomter，写 Windows 系统修复、Azure 虚拟机和 UWP 开发笔记，也在做 Windows 工具箱 eComBox。">
-  <meta property="og:title" content="ecomter · Windows 与开发笔记">
+  <title>ecomter 的个人主页 | Windows、Azure 与 UWP 开发笔记</title>
+  <meta name="description" content="阅读 ecomter 的 Windows 系统修复、Azure 虚拟机和 UWP 开发笔记，了解 Windows 工具箱 eComBox，或在浏览器中计算哈希和使用 SM4 加解密。">
+  <meta name="author" content="ecomter">
+  <meta property="og:title" content="ecomter · Windows、Azure 与 UWP 开发笔记">
+  <meta property="og:site_name" content="ecomter">
+  <meta property="og:locale" content="zh_CN">
   <meta property="og:type" content="website">
-  <meta property="og:description" content="关于 Windows、Azure 和软件开发的实践记录。">
+  <meta property="og:description" content="分享 Windows 系统维护与云端开发经验，记录 eComBox 的开发实践。">
+  <meta name="twitter:card" content="summary">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "name": "ecomter 的个人主页",
+    "inLanguage": "zh-CN",
+    "mainEntity": {
+      "@type": "Person",
+      "name": "ecomter",
+      "sameAs": ["https://github.com/ecomter"],
+      "knowsAbout": ["Windows", "Azure", "C#", "UWP"]
+    }
+  }
+  </script>
   <link rel="icon" href="assets/mark.svg">
   <link rel="stylesheet" href="mdui/mdui.css">
   <link rel="stylesheet" href="assets/css/main.css">
@@ -73,38 +91,44 @@
         </div>
       </div>
     </section>
-    <mdui-card variant="filled" class="quote">
-      <h2><mdui-icon name="format_quote"></mdui-icon>每日一言</h2>
-      <div class="quote-body" role="status" aria-live="polite" aria-atomic="true">
-        <div id="quote-loading">
-          <mdui-circular-progress aria-hidden="true"></mdui-circular-progress>
-          正在获取一言…
+    <section data-nosnippet aria-label="每日一言">
+      <mdui-card variant="filled" class="quote">
+        <h2><mdui-icon name="format_quote"></mdui-icon>每日一言</h2>
+        <div class="quote-body" role="status" aria-live="polite" aria-atomic="true">
+          <div id="quote-loading">
+            <mdui-circular-progress aria-hidden="true"></mdui-circular-progress>
+            正在获取一言…
+          </div>
+          <p id="card-quote-text"></p>
+          <small id="card-quote-author" hidden></small>
         </div>
-        <p id="card-quote-text"></p>
-        <small id="card-quote-author" hidden></small>
-      </div>
-      <div class="quote-actions">
-        <mdui-button-icon id="btn-copy-quote" disabled icon="content_copy" aria-label="复制一言" title="复制"></mdui-button-icon>
-        <mdui-button-icon id="btn-refresh-quote" disabled icon="refresh" aria-label="换一句" title="换一句"></mdui-button-icon>
-      </div>
-    </mdui-card>
+        <div class="quote-actions">
+          <mdui-button-icon id="btn-copy-quote" disabled icon="content_copy" aria-label="复制一言" title="复制"></mdui-button-icon>
+          <mdui-button-icon id="btn-refresh-quote" disabled icon="refresh" aria-label="换一句" title="换一句"></mdui-button-icon>
+        </div>
+      </mdui-card>
+    </section>
     <div class="columns">
       <section id="posts">
         <div class="heading">
           <h2>精选文章</h2>
-          <mdui-button variant="text" end-icon="arrow_forward" href="https://blog.cohelper.tech/">全部文章</mdui-button>
+          <a class="section-link" href="https://blog.cohelper.tech/">全部文章 <mdui-icon name="arrow_forward"></mdui-icon></a>
         </div>
         <mdui-list class="posts">
-          <mdui-list-item href="https://blog.cohelper.tech/259/" end-icon="arrow_outward">
-            <mdui-icon slot="icon" class="badge" name="desktop_windows"></mdui-icon>
-            <div><small>Windows · 系统维护</small><h3>用 DISM 和 SFC 修复 Windows 系统</h3></div>
-            <p slot="description">系统还能正常启动时，如何检查并修复损坏的系统文件。</p>
-          </mdui-list-item>
-          <mdui-list-item href="https://blog.cohelper.tech/161/" end-icon="arrow_outward">
-            <mdui-icon slot="icon" class="badge" name="cloud_queue"></mdui-icon>
-            <div><small>Azure · 虚拟机</small><h3>在 Azure 上从 Windows Server 升级到 Windows 11</h3></div>
-            <p slot="description">为了使用 WSL 镜像网络和开发 UWP 应用，我给虚拟机换了系统。</p>
-          </mdui-list-item>
+          <a href="https://blog.cohelper.tech/259/">
+            <mdui-list-item nonclickable end-icon="arrow_outward">
+              <mdui-icon slot="icon" class="badge" name="desktop_windows"></mdui-icon>
+              <div><small>Windows · 系统维护</small><h3>用 DISM 和 SFC 修复 Windows 系统</h3></div>
+              <p slot="description">系统还能正常启动时，如何检查并修复损坏的系统文件。</p>
+            </mdui-list-item>
+          </a>
+          <a href="https://blog.cohelper.tech/161/">
+            <mdui-list-item nonclickable end-icon="arrow_outward">
+              <mdui-icon slot="icon" class="badge" name="cloud_queue"></mdui-icon>
+              <div><small>Azure · 虚拟机</small><h3>在 Azure 上从 Windows Server 升级到 Windows 11</h3></div>
+              <p slot="description">为了使用 WSL 镜像网络和开发 UWP 应用，我给虚拟机换了系统。</p>
+            </mdui-list-item>
+          </a>
         </mdui-list>
       </section>
       <aside>
@@ -124,7 +148,7 @@
     <section id="tools" aria-labelledby="tool-heading">
       <div class="heading">
         <h2 id="tool-heading">哈希与加密</h2>
-        <mdui-button variant="text" href="tools.html" target="_blank" rel="noopener" end-icon="open_in_new">独立打开</mdui-button>
+        <a class="section-link" href="tools.html" target="_blank" rel="noopener" aria-label="独立打开哈希与加密工具">独立打开 <mdui-icon name="open_in_new"></mdui-icon></a>
       </div>
       <div class="tool-stage">
         <div id="tool-status" role="status">

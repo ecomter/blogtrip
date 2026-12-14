@@ -101,9 +101,11 @@ h2 { font-size: 22px; font-weight: 500; line-height: 40px; margin-right: auto; }
 .heading,#project h2 { padding-left: 8px; }
 .posts { display: grid; gap: 3px; padding: 12px 0 0; }
 .posts mdui-list-item { background: var(--panel); border-radius: 5px; overflow: hidden; transition: border-radius .22s var(--ease); }
-.posts mdui-list-item:first-child { border-radius: 24px 24px 5px 5px; }
-.posts mdui-list-item:last-child { border-radius: 5px 5px 24px 24px; }
-.posts mdui-list-item:hover { border-radius: 18px; }
+.posts a:first-child mdui-list-item { border-radius: 24px 24px 5px 5px; }
+.posts a:last-child mdui-list-item { border-radius: 5px 5px 24px 24px; }
+.posts a:is(:hover,:focus-visible) mdui-list-item { border-radius: 18px; background: rgb(var(--mdui-color-surface-container-high)); }
+.section-link { display: inline-flex; align-items: center; gap: 8px; padding: 0 12px; height: 40px; border-radius: 20px; color: var(--primary); font-size: 14px; font-weight: 500; }
+.section-link:hover { background: var(--panel); }
 .posts mdui-list-item::part(container) { padding: 20px; }
 .posts mdui-list-item::part(headline),.posts mdui-list-item::part(description) { display: block; white-space: normal; overflow: visible; }
 .posts mdui-list-item::part(icon) { margin-right: 16px; }

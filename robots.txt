@@ -6,5 +6,4 @@ Allow: /
 Disallow: /404.html
 Disallow: /50x.html
 
-# Sitemap location
-Sitemap: https://blog.cohelper.tech/sitemap.xml
+# Add the absolute Sitemap URL once the public origin is confirmed.

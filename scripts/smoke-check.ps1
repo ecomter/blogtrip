@@ -96,6 +96,10 @@ foreach ($id in @("tool-input", "tool-key", "tool-output", "tool-mode", "algorit
   $results.Add((Add-CheckResult $present "Tool: $id" "Missing $id"))
 }
 foreach ($page in @($toolsContent, $indexContent)) {
+  $json = [regex]::Match($page, '(?s)<script type="application/ld\+json">(.+?)</script>').Groups[1].Value
+  $schema = $json | ConvertFrom-Json
+  $seo = ($schema.'@type' -in @('ProfilePage','WebApplication')) -and ($page -match '<meta name="description" content="[^"]+"') -and ([regex]::Matches($page, '<h1>').Count -eq 1)
+  $results.Add((Add-CheckResult $seo "Page metadata and JSON-LD" "Check title hierarchy, description and structured data"))
   $ordered = $page -match '(?s)mdui\.global\.js.*site-config\.js.*site-ui\.js.*(app|tools)\.js'
   $results.Add((Add-CheckResult $ordered "Script order" "Wrong loading order"))
   $clean = $page -notmatch 'forum\.cohelper|page-loader|maintenance-dialog'
