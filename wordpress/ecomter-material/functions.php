@@ -1,6 +1,54 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 
+function em_card_text( $html ) {
+    $text = wp_strip_all_tags( strip_shortcodes( preg_replace( '~<br\s*/?>~i', ' ', $html ) ) );
+    $text = html_entity_decode( $text, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+    return trim( preg_replace( '/[\s\p{Z}]+/u', ' ', $text ) );
+}
+
+function em_card_excerpt( WP_Post $post ) {
+    if ( post_password_required( $post ) ) return '这篇文章受密码保护。';
+    $manual = em_card_text( $post->post_excerpt );
+    if ( $manual !== '' ) return $manual;
+
+    // Use the outline for step-by-step guides instead of concatenating instructions.
+    $html = preg_replace( '~<(pre|figure|table|blockquote|script|style)\b[^>]*>.*?</\1>~is', '', $post->post_content );
+    preg_match_all( '~<h2\b[^>]*>(.*?)</h2>~is', $html, $matches );
+    $steps = [];
+    foreach ( $matches[1] as $heading ) {
+        if ( preg_match( '/^第[一二三四五六七八九十\d]+步\s*[:：]\s*(.+)/u', em_card_text( $heading ), $match ) ) {
+            $steps[] = $match[1];
+        }
+    }
+    if ( count( $steps ) >= 2 ) return implode( ' → ', array_slice( $steps, 0, 3 ) ) . ( count( $steps ) > 3 ? ' …' : '' );
+
+    if ( ! preg_match( '~<p\b~i', $html ) ) $html = wpautop( $html );
+    preg_match_all( '~<p\b[^>]*>(.*?)</p>~is', $html, $paragraphs );
+    $fallback = '';
+    foreach ( $paragraphs[1] as $paragraph ) {
+        $text = em_card_text( $paragraph );
+        if ( $text === '' ) continue;
+        if ( $fallback === '' ) $fallback = $text;
+        if ( count( $matches[1] ) >= 2 && preg_match( '/^(?:以下方案来自|转载自|原文链接)/u', $text ) ) {
+            $topics = array_map( static function ( $heading ) {
+                return rtrim( em_card_text( $heading ), ' :' );
+            }, array_slice( $matches[1], 0, 3 ) );
+            return preg_replace( '/：(?= · |$)/u', '', implode( ' · ', $topics ) );
+        }
+        if ( mb_strlen( $text ) < 15 || preg_match( '/^(?:[（(]|以下方案来自|转载自|原文链接|\d+[.、])|如有侵权/u', $text ) ) continue;
+        $summary = '';
+        foreach ( preg_split( '/(?<=[。！？!?])|(?<=\.)\s+/u', $text ) as $sentence ) {
+            $next = $summary . ( str_ends_with( $summary, '.' ) ? ' ' : '' ) . $sentence;
+            if ( $summary !== '' && mb_strlen( $next ) > 62 ) break;
+            $summary = $next;
+            if ( mb_strlen( $summary ) >= 30 ) break;
+        }
+        return wp_html_excerpt( $summary, 80, '…' );
+    }
+    return wp_html_excerpt( $fallback, 80, '…' );
+}
+
 // Keep the saved Argon block intact for editing or switching themes.
 add_filter( 'render_block_argon/alert', function ( $html ) {
     $tags = new WP_HTML_Tag_Processor( $html );

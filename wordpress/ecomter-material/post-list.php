@@ -8,7 +8,7 @@ if ( ! $listing->have_posts() ) {
 <mdui-list class="posts">
   <?php while ( $listing->have_posts() ) : $listing->the_post();
     $categories = get_the_category();
-    $excerpt = wp_html_excerpt( wp_strip_all_tags( strip_shortcodes( get_the_excerpt() ) ), 88, '…' );
+    $excerpt = em_card_excerpt( get_post() );
   ?>
     <a href="<?php the_permalink(); ?>">
       <mdui-list-item nonclickable end-icon="arrow_forward">
@@ -17,7 +17,9 @@ if ( ! $listing->have_posts() ) {
           <small><?php echo esc_html( $categories[0]->name ?? '页面' ); ?> · <?php echo esc_html( get_the_date( 'Y-m-d' ) ); ?></small>
           <h3><?php echo esc_html( get_the_title() ?: '未命名文章' ); ?></h3>
         </div>
-        <p slot="description"><?php echo esc_html( $excerpt ); ?></p>
+        <?php if ( $excerpt !== '' ) : ?>
+          <p slot="description" class="card-excerpt"><?php echo esc_html( $excerpt ); ?></p>
+        <?php endif; ?>
       </mdui-list-item>
     </a>
   <?php endwhile; ?>
