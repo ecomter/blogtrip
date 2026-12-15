@@ -122,7 +122,15 @@ add_action( 'wp_enqueue_scripts', function () {
     let color, mode;
     try { color = sessionStorage.getItem('last-theme-color'); } catch {}
     try { mode = localStorage.getItem('theme'); } catch {}
-    if (!colors.includes(color)) color = colors[Math.floor(Math.random() * colors.length)];
+    // Keep the palette while reading. Start a fresh one on entry or reload.
+    const navigation = performance.getEntriesByType('navigation')[0]?.type;
+    const internal = document.referrer.startsWith(location.origin + '/');
+    const keep = navigation === 'back_forward' || (navigation !== 'reload' && internal);
+    if (!keep || !colors.includes(color)) {
+        const choices = colors.filter(candidate => candidate !== color);
+        color = choices[Math.floor(Math.random() * choices.length)] || colors[0];
+    }
+    try { sessionStorage.setItem('last-theme-color', color); } catch {}
     if (['light', 'dark'].includes(mode)) mdui.setTheme(mode);
     mdui.setColorScheme(color);
     window.initialSiteColor = color;
