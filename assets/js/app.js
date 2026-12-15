@@ -38,33 +38,37 @@ async function fetchQuote() {
   }
 }
 
-refresh.onclick = fetchQuote;
-copy.onclick = async () => {
-  try {
-    const source = author.hidden ? "" : " — " + author.textContent;
-    await navigator.clipboard.writeText(quoteText.textContent + source);
-    showSnackbar("一言已复制");
-  } catch {
-    showSnackbar("无法访问剪贴板，请手动复制");
-  }
-};
+if (refresh && copy) {
+  refresh.onclick = fetchQuote;
+  copy.onclick = async () => {
+    try {
+      const source = author.hidden ? "" : " — " + author.textContent;
+      await navigator.clipboard.writeText(quoteText.textContent + source);
+      showSnackbar("一言已复制");
+    } catch {
+      showSnackbar("无法访问剪贴板，请手动复制");
+    }
+  };
 
-// Give the homepage a paint after its startup indicator is removed.
-document.addEventListener("DOMContentLoaded", () => {
-  requestAnimationFrame(() => requestAnimationFrame(fetchQuote));
-}, { once: true });
+  // Give the homepage a paint after its startup indicator is removed.
+  document.addEventListener("DOMContentLoaded", () => {
+    requestAnimationFrame(() => requestAnimationFrame(fetchQuote));
+  }, { once: true });
+}
 
 const toolFrame = document.querySelector("#tool-frame");
 const toolStatus = document.querySelector("#tool-status");
-const toolTimeout = setTimeout(() => {
-  toolStatus.querySelector("mdui-circular-progress").hidden = true;
-  toolStatus.querySelector("span").hidden = false;
-}, 8000);
-function revealTools() {
-  if (location.protocol !== "file:" && !toolFrame.contentDocument?.querySelector(".embedded")) return;
-  clearTimeout(toolTimeout);
-  toolStatus.hidden = true;
-  toolFrame.classList.add("ready");
+if (toolFrame && toolStatus) {
+  const toolTimeout = setTimeout(() => {
+    toolStatus.querySelector("mdui-circular-progress").hidden = true;
+    toolStatus.querySelector("span").hidden = false;
+  }, 8000);
+  function revealTools() {
+    if (location.protocol !== "file:" && !toolFrame.contentDocument?.querySelector(".embedded")) return;
+    clearTimeout(toolTimeout);
+    toolStatus.hidden = true;
+    toolFrame.classList.add("ready");
+  }
+  toolFrame.addEventListener("load", revealTools);
+  if (toolFrame.contentDocument?.readyState === "complete") revealTools();
 }
-toolFrame.addEventListener("load", revealTools);
-if (toolFrame.contentDocument?.readyState === "complete") revealTools();

@@ -2,8 +2,8 @@
 <main class="reading">
   <?php while ( have_posts() ) : the_post(); ?>
     <article <?php post_class(); ?>>
-      <a class="section-link" href="<?php echo esc_url( home_url( '/#posts' ) ); ?>">← 返回首页</a>
       <?php if ( is_singular( 'post' ) ) : ?>
+        <a class="section-link" href="<?php echo esc_url( add_query_arg( 'em_archive', '1', home_url( '/' ) ) ); ?>">← 全部文章</a>
         <div class="read-progress" aria-hidden="true"></div>
         <div class="story-head">
           <div class="story-topics"><?php the_category( ' ' ); ?></div>
@@ -14,19 +14,40 @@
             <?php edit_post_link( '编辑' ); ?>
           </div>
         </div>
-      <?php else : ?>
-        <h1><?php the_title(); ?></h1>
-        <?php edit_post_link( '编辑' ); ?>
-      <?php endif; ?>
-      <div class="entry-content"><?php the_content(); wp_link_pages(); ?></div>
+      <?php else :
+        get_template_part( 'section-heading', null, [
+            'title' => get_the_title(),
+            'icon' => is_page( 'friends' ) ? 'link' : ( is_page( 'about' ) ? 'person' : 'description' ),
+            'subtitle' => is_page( 'friends' ) ? '常去的博客与站点' : '',
+        ] );
+      endif; ?>
+      <div class="entry-content">
+        <?php
+        if ( is_page( 'friends' ) && ! post_password_required() && ! has_shortcode( get_the_content(), 'friendlinks' ) ) {
+            echo em_friend_cards();
+        }
+        the_content();
+        wp_link_pages();
+        ?>
+      </div>
       <?php the_tags( '<div class="story-tags">#', '　#', '</div>' ); ?>
+      <?php if ( is_singular( 'post' ) && ! post_password_required() && get_post_status() === 'publish' ) : ?>
+        <div class="post-feedback">
+          <button class="post-like" type="button" aria-pressed="false" disabled
+            data-post="<?php the_ID(); ?>" data-url="<?php echo esc_url( admin_url( 'admin-ajax.php' ) ); ?>"
+            data-nonce="<?php echo esc_attr( wp_create_nonce( 'em_like_' . get_the_ID() ) ); ?>">
+            <mdui-icon name="favorite_border" aria-hidden="true"></mdui-icon>
+            <span>喜欢</span><strong><?php echo em_like_count( get_the_ID() ); ?></strong>
+          </button>
+          <span role="status" class="like-message"></span>
+        </div>
+      <?php endif; ?>
     </article>
     <?php
     if ( is_single() ) the_post_navigation( [
         'prev_text' => '<small>← 上一篇</small>%title',
         'next_text' => '<small>下一篇 →</small>%title',
     ] );
-    if ( comments_open() || get_comments_number() ) comments_template();
     ?>
   <?php endwhile; ?>
 </main>

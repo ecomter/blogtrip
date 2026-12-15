@@ -124,3 +124,53 @@ function highlightBlocks(content) {
     pre.dataset.syntax = lang === 'wincli' ? 'Windows CMD' : lang === 'plaintext' ? 'Text' : lang.toUpperCase();
   }
 }
+
+(() => {
+  const button = document.querySelector('.post-like');
+  if (!button) return;
+  const { post, url, nonce } = button.dataset;
+  const message = button.parentElement.querySelector('.like-message');
+  const storageKey = 'em-like-' + post;
+  let key;
+  try {
+    key = localStorage.getItem(storageKey);
+    if (!/^[a-f0-9]{32}$/.test(key)) {
+      key = Array.from(crypto.getRandomValues(new Uint8Array(16)), n => n.toString(16).padStart(2,'0')).join('');
+      localStorage.setItem(storageKey, key);
+    }
+  } catch {
+    message.textContent = '请允许浏览器保存本站数据后再试。';
+    return;
+  }
+  let pending = false;
+  async function update(intent) {
+    if (pending) return;
+    pending = true;
+    button.disabled = true;
+    message.textContent = '';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(url, {
+        method:'POST', signal:controller.signal,
+        body:new URLSearchParams({action:'em_post_like',post_id:post,key,nonce,intent})
+      });
+      const result = await response.json();
+      if (!response.ok || !result.success) throw new Error();
+      const {liked,count} = result.data;
+      button.setAttribute('aria-pressed', String(liked));
+      button.querySelector('mdui-icon').name = liked ? 'favorite' : 'favorite_border';
+      button.querySelector('span').textContent = liked ? '已喜欢' : '喜欢';
+      button.querySelector('strong').textContent = count;
+    } catch {
+      message.textContent = '暂时无法同步喜欢状态，请刷新后重试。';
+    } finally {
+      clearTimeout(timer);
+      pending = false;
+      button.disabled = false;
+    }
+  }
+  button.onclick = () => update(button.getAttribute('aria-pressed') === 'true' ? 'unlike' : 'like');
+  window.addEventListener('pageshow', event => { if (event.persisted) update('read'); });
+  update('read');
+})();

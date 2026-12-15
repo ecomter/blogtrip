@@ -43,19 +43,52 @@
       });
     })();
   </script>
-  <header>
-    <mdui-top-app-bar scroll-behavior="elevate">
-      <div class="bar-content">
-        <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><img src="<?php echo esc_url( em_logo_url() ); ?>" width="32" height="32" alt="">ecomter</a>
-        <nav aria-label="主导航">
-          <mdui-button variant="text" href="<?php echo esc_url( is_front_page() && ! is_paged() ? '#posts' : home_url( '/#posts' ) ); ?>">文章</mdui-button>
-          <mdui-button variant="text" href="<?php echo esc_url( is_front_page() && ! is_paged() ? '#project' : home_url( '/#project' ) ); ?>">项目</mdui-button>
-          <mdui-button variant="text" href="<?php echo esc_url( is_front_page() && ! is_paged() ? '#about' : home_url( '/#about' ) ); ?>">关于</mdui-button>
-        </nav>
-        <mdui-button-icon id="palette" icon="palette--outlined" title="主题色" aria-label="主题色"></mdui-button-icon>
-        <mdui-button-icon id="mode" icon="brightness_auto" aria-label="切换明暗模式"></mdui-button-icon>
-      </div>
-    </mdui-top-app-bar>
+  <?php
+  $landing = em_landing_page();
+  $items = [
+      'center' => [ '中心', 'home', home_url( '/' ), $landing ],
+      'articles' => [ '文章', 'article', add_query_arg( 'em_archive', '1', home_url( '/' ) ), ! $landing && ! em_tools_view() && ( is_home() || is_archive() || is_search() || is_singular( 'post' ) || get_query_var( 'em_archive' ) ) ],
+      'tools' => [ '工具', 'build', em_tools_url(), (bool) em_tools_view() ],
+  ];
+  foreach ( em_public_pages() as $slug => $item ) {
+      $items[ $slug ] = [ $item['label'], $slug === 'friends' ? 'link' : 'person', $item['url'], is_page( $item['id'] ) ];
+  }
+  ?>
+  <script>
+    (() => {
+      if (!matchMedia('(min-width:900px) and (prefers-reduced-motion:no-preference)').matches) return;
+      const root = document.documentElement;
+      const navigation = performance.getEntriesByType('navigation')[0]?.type;
+      if (navigation === 'back_forward' || location.hash) return;
+      const landing = <?php echo wp_json_encode( $landing ); ?>;
+      const entry = navigation === 'reload' || !document.referrer.startsWith(location.origin + '/');
+      if (landing && entry) root.classList.add('tile-intro');
+      try {
+        if (!localStorage.getItem('em-rail-seen-v2')) {
+          root.classList.add('rail-intro');
+          localStorage.setItem('em-rail-seen-v2', '1');
+        }
+      } catch {}
+      const finish = () => root.classList.remove('rail-intro', 'tile-intro');
+      window.addEventListener('pagehide', finish, {once:true});
+      document.addEventListener('DOMContentLoaded', () => setTimeout(finish, 950), {once:true});
+    })();
+  </script>
+  <header class="site-bar">
+    <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="ecomter 首页">
+      <img src="<?php echo esc_url( em_logo_url() ); ?>" width="40" height="40" alt=""><span>ecomter</span>
+    </a>
+    <nav aria-label="主导航">
+      <?php foreach ( $items as $key => [ $label, $icon, $href, $active ] ) : ?>
+        <a data-section="<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( $href ); ?>"<?php if ( $active ) echo ' aria-current="page"'; ?>>
+          <span><mdui-icon name="<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></mdui-icon></span><?php echo esc_html( $label ); ?>
+        </a>
+      <?php endforeach; ?>
+    </nav>
+    <div class="bar-settings">
+      <mdui-button-icon id="palette" icon="palette--outlined" title="主题色" aria-label="主题色"></mdui-button-icon>
+      <mdui-button-icon id="mode" icon="brightness_auto" aria-label="切换明暗模式"></mdui-button-icon>
+    </div>
   </header>
   <mdui-dialog id="colors" headline="选择主题色" close-on-overlay-click close-on-esc>
     <div class="swatches"></div>

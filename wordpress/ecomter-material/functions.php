@@ -1,5 +1,54 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/feedback.php';
+
+// Use the original WordPress links table and its built-in editing screens.
+add_filter( 'pre_option_link_manager_enabled', '__return_true' );
+
+function em_public_pages() {
+    static $pages;
+    if ( isset( $pages ) ) return $pages;
+    $pages = [];
+    foreach ( [ 'friends' => '友链', 'about' => '关于' ] as $slug => $label ) {
+        $page = get_page_by_path( $slug );
+        if ( $page && is_post_publicly_viewable( $page ) ) {
+            $pages[ $slug ] = [ 'label' => $label, 'url' => get_permalink( $page ), 'id' => $page->ID ];
+        }
+    }
+    return $pages;
+}
+
+function em_friend_cards() {
+    $links = get_bookmarks( [ 'hide_invisible' => true, 'orderby' => 'name' ] );
+    ob_start();
+    ?>
+    <div class="friend-grid">
+      <?php foreach ( $links as $friend ) :
+          $url = esc_url( $friend->link_url, [ 'https', 'http' ] );
+          if ( ! $url ) continue;
+          $image = esc_url( $friend->link_image, [ 'https' ] );
+          $description = $friend->link_description ?: wp_parse_url( $friend->link_url, PHP_URL_HOST );
+      ?>
+        <a class="friend-card" href="<?php echo $url; ?>" target="_blank" rel="noopener noreferrer">
+          <span class="friend-avatar" aria-hidden="true">
+            <?php echo esc_html( mb_substr( $friend->link_name, 0, 1 ) ); ?>
+            <?php if ( $image ) : ?>
+              <img src="<?php echo $image; ?>" alt="" loading="lazy" referrerpolicy="no-referrer" width="52" height="52" onerror="this.remove()">
+            <?php endif; ?>
+          </span>
+          <span><strong><?php echo esc_html( $friend->link_name ); ?></strong><small><?php echo esc_html( $description ); ?></small></span>
+          <mdui-icon name="arrow_outward" aria-hidden="true"></mdui-icon>
+        </a>
+      <?php endforeach; ?>
+      <?php if ( ! $links ) : ?><p>暂时还没有公开的友链。</p><?php endif; ?>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+add_action( 'init', function () {
+    if ( ! shortcode_exists( 'friendlinks' ) ) add_shortcode( 'friendlinks', 'em_friend_cards' );
+} );
 
 function em_card_text( $html ) {
     $text = wp_strip_all_tags( strip_shortcodes( preg_replace( '~<br\s*/?>~i', ' ', $html ) ) );
@@ -70,15 +119,36 @@ add_action( 'after_setup_theme', function () {
 
 add_filter( 'query_vars', function ( $vars ) {
     $vars[] = 'em_archive';
+    $vars[] = 'em_tools';
     return $vars;
 } );
 
+add_action( 'pre_get_posts', static function ( $query ) {
+    if ( is_admin() || ! $query->is_main_query() || ! $query->is_home() || $query->is_feed() ) return;
+    if ( $query->get( 'em_archive' ) || $query->is_paged() ) {
+        $query->set( 'posts_per_page', 10 );
+        $query->set( 'ignore_sticky_posts', true );
+    }
+} );
+
+function em_tools_view() {
+    $view = get_query_var( 'em_tools' );
+    return is_front_page() && in_array( $view, [ 'list', 'hash' ], true ) ? $view : '';
+}
+
+function em_tools_url( $view = 'list' ) {
+    return add_query_arg( 'em_tools', $view, home_url( '/' ) );
+}
+
 function em_landing_page() {
-    return is_front_page() && ! is_paged() && ! get_query_var( 'em_archive' );
+    return is_front_page() && ! is_paged() && ! get_query_var( 'em_archive' ) && ! em_tools_view();
 }
 
 add_filter( 'document_title_parts', function ( $parts ) {
-    if ( is_front_page() && get_query_var( 'em_archive' ) ) {
+    if ( em_tools_view() ) {
+        $parts['title'] = ( em_tools_view() === 'hash' ? '哈希与加密' : '工具' ) . ' · ' . get_bloginfo( 'name' );
+        unset( $parts['tagline'] );
+    } elseif ( is_front_page() && get_query_var( 'em_archive' ) ) {
         $parts['title'] = '全部文章 · ' . get_bloginfo( 'name' );
         unset( $parts['tagline'] );
     }
@@ -104,10 +174,11 @@ add_action( 'wp_head', function () {
 add_action( 'wp_enqueue_scripts', function () {
     $version = wp_get_theme()->get( 'Version' );
     wp_enqueue_style( 'em-mdui', get_theme_file_uri( 'mdui/mdui.css' ), [], $version );
-    wp_enqueue_style( 'em-base', get_theme_file_uri( 'assets/css/main.css' ), [ 'em-mdui' ], $version );
+    wp_enqueue_style( 'em-fonts', get_theme_file_uri( 'assets/fonts/reading/fonts.css' ), [], $version );
+    wp_enqueue_style( 'em-base', get_theme_file_uri( 'assets/css/main.css' ), [ 'em-mdui', 'em-fonts' ], $version );
     wp_enqueue_style( 'em-theme', get_stylesheet_uri(), [ 'em-base' ], $version );
     $files = [ 'mdui/mdui.global.js', 'assets/js/site-config.js', 'assets/js/site-ui.js' ];
-    if ( em_landing_page() ) $files[] = 'assets/js/app.js';
+    if ( em_landing_page() || em_tools_view() === 'hash' ) $files[] = 'assets/js/app.js';
     $deps = [];
     foreach ( $files as $file ) {
         $handle = 'em-' . basename( $file, '.js' );
@@ -137,7 +208,6 @@ add_action( 'wp_enqueue_scripts', function () {
 })();
 JS
     );
-    if ( is_singular() && comments_open() && get_option( 'thread_comments' ) ) wp_enqueue_script( 'comment-reply' );
 } );
 
 function em_logo_url() {

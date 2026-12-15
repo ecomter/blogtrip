@@ -4,6 +4,9 @@
       <span>© ecomter</span>
     </div>
     <div class="footer-links">
+      <?php foreach ( em_public_pages() as $slug => $item ) : ?>
+        <mdui-button variant="text" icon="<?php echo $slug === 'friends' ? 'link' : 'person--outlined'; ?>" href="<?php echo esc_url( $item['url'] ); ?>"><?php echo esc_html( $item['label'] ); ?></mdui-button>
+      <?php endforeach; ?>
       <mdui-button variant="text" icon="code" href="https://github.com/ecomter">GitHub</mdui-button>
       <mdui-button variant="text" icon="mail--outlined" href="mailto:t1472580369@outlook.com">联系我</mdui-button>
     </div>

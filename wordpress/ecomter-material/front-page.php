@@ -1,4 +1,8 @@
 <?php
+if ( em_tools_view() ) {
+    get_template_part( 'tool-browser' );
+    return;
+}
 if ( is_paged() || get_query_var( 'em_archive' ) ) {
     get_template_part( 'index' );
     return;
@@ -72,19 +76,6 @@ get_header();
         </section>
       </aside>
     </div>
-    <section id="tools" aria-labelledby="tool-heading">
-      <div class="heading">
-        <h2 id="tool-heading">哈希与加密</h2>
-        <a class="section-link" href="<?php echo esc_url( get_theme_file_uri( '/tools.html' ) ); ?>" target="_blank" rel="noopener" aria-label="独立打开哈希与加密工具">独立打开 <mdui-icon name="open_in_new"></mdui-icon></a>
-      </div>
-      <div class="tool-stage">
-        <div id="tool-status" role="status">
-          <mdui-circular-progress aria-label="工具加载中"></mdui-circular-progress>
-          <span hidden>工具加载时间较长，请稍候或独立打开。</span>
-        </div>
-        <iframe title="哈希与加密工具" id="tool-frame" src="<?php echo esc_url( get_theme_file_uri( '/tools.html' ) ); ?>#panel"></iframe>
-      </div>
-    </section>
   </main>
 
 <?php get_footer(); ?>
