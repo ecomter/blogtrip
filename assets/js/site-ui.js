@@ -36,9 +36,9 @@ window.SiteUI = (() => {
     const choices = colors.filter(color => color !== previous);
     return choices[Math.floor(Math.random() * choices.length)] || colors[0];
   }
-  function applyColor(color) {
+  function applyColor(color, alreadyApplied = false) {
     activeColor = color;
-    mdui.setColorScheme(color);
+    if (!alreadyApplied) mdui.setColorScheme(color);
     for (const button of grid.children) {
       button.setAttribute("aria-pressed", button.title === color);
     }
@@ -65,6 +65,19 @@ window.SiteUI = (() => {
     // The tool frame and parent can finish parsing in either order.
     applyColor(window.parent.SiteUI?.color || colors[0]);
     document.addEventListener("site-color", event => applyColor(event.detail));
+  } else if (colors.includes(window.initialSiteColor)) {
+    applyColor(window.initialSiteColor, true);
+    window.addEventListener("pageshow", event => {
+      if (!event.persisted) return;
+      let saved;
+      try { saved = sessionStorage.getItem("last-theme-color"); } catch {}
+      if (saved !== activeColor && colors.includes(saved)) applyColor(saved);
+      const mode = modes.indexOf(read("theme"));
+      if (mode >= 0 && mode !== current) {
+        current = mode;
+        applyMode();
+      }
+    });
   } else {
     let previous;
     try { previous = sessionStorage.getItem("last-theme-color"); } catch {}
