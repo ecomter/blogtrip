@@ -16,31 +16,39 @@
   </div>
   <script>
     (() => {
-      const loader = document.currentScript.previousElementSibling;
-      let timeout;
+      const spinner = document.currentScript.previousElementSibling;
+      const line = document.createElement('mdui-linear-progress');
+      line.className = 'em-progress';
+      line.hidden = true;
+      line.setAttribute('aria-label','正在加载页面');
+      spinner.after(line);
+      let timer;
+      let mode = 'spinner';
+      try { if (localStorage.getItem('em-loader') === 'line') mode = 'line'; } catch {}
       function hide() {
-        clearTimeout(timeout);
-        loader.hidden = true;
+        clearTimeout(timer);
+        spinner.hidden = line.hidden = true;
       }
-      function start(delay) {
+      function start(duration = 12000) {
         hide();
-        timeout = setTimeout(() => {
-          loader.hidden = false;
-          timeout = setTimeout(hide, 8000);
-        }, delay);
+        timer = setTimeout(() => {
+          (mode === 'line' ? line : spinner).hidden = false;
+          timer = setTimeout(hide, duration);
+        }, 100);
       }
-      start(120);
-      document.addEventListener('DOMContentLoaded', hide, {once:true});
-      window.addEventListener('pageshow', hide);
+      window.emLoader = { start, hide };
+      start();
+      document.addEventListener('DOMContentLoaded', () => {
+        hide();
+        const option = document.getElementById('em-spinner');
+        option.checked = mode === 'spinner';
+        option.addEventListener('change', () => {
+          mode = option.checked ? 'spinner' : 'line';
+          try { localStorage.setItem('em-loader',mode); } catch {}
+          start(document.querySelector('main[aria-busy]') ? 12000 : 750);
+        });
+      }, {once:true});
       window.addEventListener('pagehide', hide);
-      window.addEventListener('click', e => {
-        if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-        const link = e.composedPath().find(n => n.matches?.('a[href],mdui-button[href]'));
-        if (!link || link.hasAttribute('download') || (link.target && link.target !== '_self')) return;
-        const url = new URL(link.getAttribute('href'), location.href);
-        if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
-        start(0);
-      });
     })();
   </script>
   <?php
@@ -78,6 +86,9 @@
     <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="ecomter 首页">
       <img src="<?php echo esc_url( em_logo_url() ); ?>" width="40" height="40" alt=""><span>ecomter</span>
     </a>
+    <button id="em-find" type="button" title="搜索文章（/）" aria-label="搜索文章" aria-haspopup="dialog">
+      <mdui-icon name="search" aria-hidden="true"></mdui-icon><span>搜索</span>
+    </button>
     <nav aria-label="主导航">
       <?php foreach ( $items as $key => [ $label, $icon, $href, $active ] ) : ?>
         <a data-section="<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( $href ); ?>"<?php if ( $active ) echo ' aria-current="page"'; ?>>
@@ -86,12 +97,18 @@
       <?php endforeach; ?>
     </nav>
     <div class="bar-settings">
-      <mdui-button-icon id="palette" icon="palette--outlined" title="主题色" aria-label="主题色"></mdui-button-icon>
+      <mdui-button-icon id="palette" icon="palette--outlined" title="外观设置" aria-label="外观设置"></mdui-button-icon>
       <mdui-button-icon id="mode" icon="brightness_auto" aria-label="切换明暗模式"></mdui-button-icon>
     </div>
   </header>
-  <mdui-dialog id="colors" headline="选择主题色" close-on-overlay-click close-on-esc>
+  <dialog class="em-find-dialog" aria-label="搜索文章">
+    <div class="panel-title"><strong>搜索文章</strong><button type="button" aria-label="关闭搜索"><mdui-icon name="close"></mdui-icon></button></div>
+    <?php get_search_form(); ?>
+    <div class="em-found" role="status"></div>
+  </dialog>
+  <mdui-dialog id="colors" headline="外观设置" close-on-overlay-click close-on-esc>
     <div class="swatches"></div>
+    <label class="em-loader-choice"><span>Logo 加载动画<small>关闭后使用顶部进度条</small></span><mdui-switch id="em-spinner" aria-label="Logo 加载动画"></mdui-switch></label>
     <mdui-button slot="action" variant="text" id="reset" icon="shuffle">随机换色</mdui-button>
     <mdui-button slot="action" variant="text" id="close">关闭</mdui-button>
   </mdui-dialog>

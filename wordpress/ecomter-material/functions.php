@@ -1,6 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/feedback.php';
+if ( is_admin() ) require_once __DIR__ . '/admin.php';
 
 // Use the original WordPress links table and its built-in editing screens.
 add_filter( 'pre_option_link_manager_enabled', '__return_true' );
@@ -124,8 +125,9 @@ add_filter( 'query_vars', function ( $vars ) {
 } );
 
 add_action( 'pre_get_posts', static function ( $query ) {
-    if ( is_admin() || ! $query->is_main_query() || ! $query->is_home() || $query->is_feed() ) return;
-    if ( $query->get( 'em_archive' ) || $query->is_paged() ) {
+    if ( is_admin() || ! $query->is_main_query() || $query->is_feed() ) return;
+    if ( $query->is_search() ) $query->set( 'post_type', 'post' );
+    if ( $query->is_search() || ( $query->is_home() && ( $query->get( 'em_archive' ) || $query->is_paged() ) ) ) {
         $query->set( 'posts_per_page', 10 );
         $query->set( 'ignore_sticky_posts', true );
     }
@@ -155,18 +157,62 @@ add_filter( 'document_title_parts', function ( $parts ) {
     return $parts;
 } );
 
+add_filter( 'wp_robots', static function ( $robots ) {
+    if ( is_search() || is_404() || ( is_singular() && post_password_required() ) ) {
+        unset( $robots['index'] );
+        $robots['noindex'] = true;
+    }
+    return $robots;
+} );
+
 add_action( 'wp_head', function () {
-    if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) ) return;
+    if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) ||
+         defined( 'SEOPRESS_VERSION' ) || is_search() || is_404() || is_preview() ) return;
+    $image = get_site_icon_url( 512 );
+    $site = get_bloginfo( 'name' );
+    $page = max( 1, (int) get_query_var( 'paged' ) );
+    $url = home_url( '/' );
     if ( em_landing_page() ) {
         $description = '阅读 ecomter 的 Windows、Azure 与 UWP 开发笔记，了解 eComBox，使用浏览器本地哈希与加密工具。';
         $schema = [
-            '@context' => 'https://schema.org', '@type' => 'ProfilePage',
+            '@type' => 'ProfilePage',
             'mainEntity' => [ '@type' => 'Person', 'name' => 'ecomter', 'sameAs' => [ 'https://github.com/ecomter' ] ],
         ];
-        echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG ) . '</script>';
-    } elseif ( is_singular() && ! post_password_required() ) {
-        $description = wp_html_excerpt( wp_strip_all_tags( strip_shortcodes( get_the_excerpt() ) ), 140, '…' );
+    } elseif ( em_tools_view() ) {
+        $url = em_tools_url( em_tools_view() );
+        $description = em_tools_view() === 'hash' ? '在浏览器本地计算文本哈希，使用 SM4 加密或解密文本。' : '浏览 ecomter 的在线工具，快速打开哈希与加密工具。';
+    } elseif ( is_singular() ) {
+        $post = get_queried_object();
+        if ( post_password_required( $post ) || ! is_post_publicly_viewable( $post ) ) return;
+        $url = wp_get_canonical_url( $post ) ?: get_permalink( $post );
+        $description = wp_html_excerpt( em_card_excerpt( $post ) ?: get_the_title( $post ), 140, '…' );
+        $image = get_the_post_thumbnail_url( $post, 'full' ) ?: $image;
+        if ( is_singular( 'post' ) ) {
+            $schema = [
+                '@type' => 'BlogPosting', 'headline' => get_the_title( $post ),
+                'mainEntityOfPage' => $url,
+                'datePublished' => get_the_date( DATE_W3C, $post ),
+                'dateModified' => get_the_modified_date( DATE_W3C, $post ),
+                'author' => [ '@type' => 'Person', 'name' => get_the_author_meta( 'display_name', $post->post_author ) ],
+            ];
+            if ( has_post_thumbnail( $post ) ) $schema['image'] = $image;
+        }
+    } elseif ( is_home() || is_archive() ) {
+        $url = is_home() ? add_query_arg( 'em_archive', '1', home_url( '/' ) ) : get_pagenum_link( $page, false );
+        if ( is_home() && $page > 1 ) $url = add_query_arg( 'paged', $page, $url );
+        $url = remove_query_arg( [ 'utm_source','utm_medium','utm_campaign','utm_content','utm_term','fbclid','gclid' ], $url );
+        $label = is_home() ? '全部文章' : wp_strip_all_tags( get_the_archive_title() );
+        $description = sprintf( '%s · %s，按发布时间浏览 Windows、云计算与开发笔记。', $site, $label );
+        if ( $page > 1 ) $description .= '第 ' . $page . ' 页。';
     } else return;
+    if ( ! is_singular() ) printf( '<link rel="canonical" href="%s">', esc_url( $url ) );
+    if ( isset( $schema ) ) {
+        $schema = [ '@context' => 'https://schema.org' ] + $schema + [ 'url' => $url, 'description' => $description ];
+        echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG ) . '</script>';
+    }
+    printf( '<meta property="og:url" content="%s"><meta property="og:site_name" content="%s"><meta name="twitter:card" content="%s">',
+        esc_url( $url ), esc_attr( $site ), is_singular() && has_post_thumbnail() ? 'summary_large_image' : 'summary' );
+    if ( $image ) printf( '<meta property="og:image" content="%s">', esc_url( $image ) );
     printf( '<meta name="description" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:type" content="%s">',
         esc_attr( $description ), esc_attr( wp_get_document_title() ), esc_attr( $description ), is_single() ? 'article' : 'website' );
 } );
@@ -178,7 +224,7 @@ add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_style( 'em-base', get_theme_file_uri( 'assets/css/main.css' ), [ 'em-mdui', 'em-fonts' ], $version );
     wp_enqueue_style( 'em-theme', get_stylesheet_uri(), [ 'em-base' ], $version );
     $files = [ 'mdui/mdui.global.js', 'assets/js/site-config.js', 'assets/js/site-ui.js' ];
-    if ( em_landing_page() || em_tools_view() === 'hash' ) $files[] = 'assets/js/app.js';
+    $files[] = 'assets/js/app.js';
     $deps = [];
     foreach ( $files as $file ) {
         $handle = 'em-' . basename( $file, '.js' );
@@ -215,14 +261,8 @@ function em_logo_url() {
 }
 
 add_action( 'wp_enqueue_scripts', function () {
-    if ( is_singular( 'post' ) ) {
-        $deps = [];
-        $defer = [ 'strategy' => 'defer' ];
-        if ( stripos( get_post_field( 'post_content', get_queried_object_id() ), '<pre' ) !== false && ! post_password_required() ) {
-            wp_enqueue_script( 'em-highlight', get_theme_file_uri( 'highlight.min.js' ), [], '11.11.1', $defer );
-            wp_enqueue_script( 'em-powershell', get_theme_file_uri( 'powershell.min.js' ), [ 'em-highlight' ], '11.11.1', $defer );
-            $deps[] = 'em-powershell';
-        }
-        wp_enqueue_script( 'em-reader', get_theme_file_uri( 'reader.js' ), $deps, wp_get_theme()->get( 'Version' ), $defer );
-    }
+    $version = wp_get_theme()->get( 'Version' );
+    $defer = [ 'strategy' => 'defer' ];
+    wp_enqueue_script( 'em-reader', get_theme_file_uri( 'reader.js' ), [ 'em-app' ], $version, $defer );
+    wp_enqueue_script( 'em-navigation', get_theme_file_uri( 'navigation.js' ), [ 'em-reader' ], $version, $defer );
 } );

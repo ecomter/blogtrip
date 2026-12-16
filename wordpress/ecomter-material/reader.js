@@ -1,4 +1,4 @@
-(() => {
+function mountReader(signal) {
   const content = document.querySelector('.entry-content');
   const bar = document.querySelector('.read-progress');
   if (!content || !bar || content.querySelector('.post-password-form')) return;
@@ -8,7 +8,9 @@
     time.append('约 ' + Math.ceil(units / 350) + ' 分钟');
     time.hidden = false;
   }
-  if (window.hljs) highlightBlocks(content);
+  if (content.querySelector('pre > code')) loadSyntax().then(() => {
+    if (!signal.aborted) highlightBlocks(content);
+  }).catch(() => {});
   for (const code of content.querySelectorAll('pre > code')) addCopyButton(code);
   for (const a of content.querySelectorAll('a[href]:not(.wp-block-button__link)')) {
     if (a.querySelector('img,svg') || !a.textContent.trim() || !/^https?:$/.test(a.protocol)) continue;
@@ -41,7 +43,7 @@
     content.before(toc);
     const desktop = matchMedia('(min-width: 1080px)');
     const fit = () => { toc.open = desktop.matches; };
-    desktop.addEventListener('change', fit);
+    desktop.addEventListener('change', fit, {signal});
     fit();
     if (location.hash) headings.find(h => '#' + encodeURIComponent(h.id) === location.hash)?.scrollIntoView();
   }
@@ -58,11 +60,13 @@
       current = index;
     }
   };
-  addEventListener('scroll', update, {passive:true});
-  addEventListener('resize', update);
-  new ResizeObserver(update).observe(document.querySelector('article'));
+  addEventListener('scroll', update, {passive:true,signal});
+  addEventListener('resize', update, {signal});
+  const observer = new ResizeObserver(update);
+  observer.observe(content.closest('article'));
+  signal.addEventListener('abort', () => observer.disconnect(), {once:true});
   update();
-})();
+}
 
 function addCopyButton(code) {
   const pre = code.parentElement;
@@ -125,7 +129,7 @@ function highlightBlocks(content) {
   }
 }
 
-(() => {
+function mountLikes(signal) {
   const button = document.querySelector('.post-like');
   if (!button) return;
   const { post, url, nonce } = button.dataset;
@@ -171,6 +175,6 @@ function highlightBlocks(content) {
     }
   }
   button.onclick = () => update(button.getAttribute('aria-pressed') === 'true' ? 'unlike' : 'like');
-  window.addEventListener('pageshow', event => { if (event.persisted) update('read'); });
+  window.addEventListener('pageshow', event => { if (event.persisted) update('read'); }, {signal});
   update('read');
-})();
+}

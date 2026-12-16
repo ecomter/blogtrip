@@ -1,7 +1,7 @@
 /*
 Theme Name: ecomter Material
 Description: 使用 MDUI 的个人主页与技术博客，支持 WordPress 区块编辑器。
-Version: 0.6.2
+Version: 0.7.2
 Requires at least: 6.3
 Requires PHP: 8.0
 Text Domain: ecomter-material
@@ -355,3 +355,114 @@ body > :is(main,footer,.site-bar) { flex-shrink:0; }
 .reading .pagination .page-numbers { display:grid; place-items:center; min-width:40px; height:40px; padding-inline:10px; border-radius:22px; flex:none; }
 .pagination .current { background:var(--primary); color:rgb(var(--mdui-color-on-primary)); }
 .pagination a:hover { background:var(--panel); }
+
+/* Persistent navigation and mobile reading controls. */
+.em-progress { position:fixed; top:var(--wp-admin--admin-bar--height,0px); left:0; right:0; z-index:4500; }
+.em-progress[hidden], .em-menu, .em-chapters { display:none; }
+main[tabindex="-1"]:focus { outline:none; }
+body:has(.em-panel[open]) { overflow:hidden; }
+.em-panel {
+  position:fixed; inset:0 auto 0 0; margin:0; width:min(330px,88vw); max-width:none;
+  height:100dvh; max-height:100dvh; padding:0 16px 24px; border:none; border-radius:0 28px 28px 0;
+  background:rgb(var(--mdui-color-surface-container-low)); color:rgb(var(--mdui-color-on-surface));
+  font:16px/1.5 var(--em-sans); overscroll-behavior:contain;
+}
+.em-panel::backdrop { background:rgba(0,0,0,.44); }
+.em-panel.sheet { inset:auto 0 0; margin-inline:auto; width:min(100%,620px); height:auto; max-height:74dvh; padding-bottom:calc(24px + env(safe-area-inset-bottom)); border-radius:28px 28px 0 0; }
+.panel-title { display:flex; align-items:center; justify-content:space-between; padding:18px 4px 16px 16px; font-size:21px; position:sticky; top:0; background:inherit; }
+.em-panel button,.em-menu,.em-chapters { cursor:pointer; font:inherit; border:none; background:none; color:inherit; }
+.em-panel button,.em-menu { width:44px; height:44px; border-radius:50%; place-items:center; }
+.em-panel button { display:grid; background:var(--panel); }
+.em-panel nav { display:grid; gap:6px; margin:0; }
+.em-panel a { display:flex; gap:18px; align-items:center; min-height:54px; padding:10px 18px; border-radius:26px; font-weight:500; overflow-wrap:anywhere; }
+.em-panel a span { display:grid; font-size:19px; }
+.em-panel a[aria-current] { color:rgb(var(--mdui-color-on-secondary-container)); background:rgb(var(--mdui-color-secondary-container)); font-weight:650; }
+.em-panel ol { margin:0; padding:0; list-style:none; }
+.em-panel .subsection { margin-left:20px; font-size:14px; color:var(--muted); }
+@media(max-width:899px) {
+  .em-ready .site-bar nav { display:none; }
+  .em-ready .site-bar { gap:8px; padding-inline:8px; }
+  .em-ready .brand { margin-right:auto; }
+  .em-ready .brand span { display:inline; }
+  .em-ready .em-menu { display:grid; }
+  .em-ready .site-bar mdui-button-icon { width:42px; }
+}
+@media(max-width:1079px) {
+  .em-ready .story-toc { display:none; }
+  .em-ready .em-chapters:not([hidden]) {
+    position:fixed; z-index:950; bottom:calc(22px + env(safe-area-inset-bottom)); right:18px;
+    display:flex; align-items:center; gap:8px; height:54px; padding-inline:18px; border-radius:18px;
+    background:rgb(var(--mdui-color-primary-container)); color:rgb(var(--mdui-color-on-primary-container));
+    font-weight:600; box-shadow:0 3px 12px #0003;
+  }
+  body:has(.em-chapters:not([hidden])) footer { margin-bottom:96px; }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .em-panel[open] { animation:slide-nav .24s cubic-bezier(.2,0,0,1); }
+  .em-panel.sheet[open] { animation-name:slide-toc; }
+}
+@keyframes slide-nav { from { transform:translateX(-100%); } }
+@keyframes slide-toc { from { transform:translateY(100%); } }
+#colors .swatches { grid-template-columns:repeat(5,minmax(0,1fr)); gap:8px; width:min(222px,100%); box-sizing:border-box; }
+#colors .swatches button { width:100%; height:auto; aspect-ratio:1; }
+.em-loader-choice { display:flex; align-items:center; justify-content:space-between; margin-top:18px; gap:6px; font-size:15px; }
+.em-loader-choice mdui-switch { flex:none; }
+#em-find {
+  display:inline-flex; align-items:center; justify-content:center; gap:5px; cursor:pointer;
+  border:0; border-radius:24px; width:42px; height:42px; color:inherit; background:transparent;
+  font:600 15px var(--em-sans);
+}
+#em-find span { display:none; }
+#em-find:hover { background:rgb(var(--mdui-color-surface-container-highest)); }
+@media(min-width:900px) {
+  .site-bar { gap:14px; }
+  #em-find { width:86px; background:rgb(var(--mdui-color-secondary-container)); color:rgb(var(--mdui-color-on-secondary-container)); }
+  #em-find span { display:inline; }
+  #em-find mdui-icon { font-size:21px; }
+}
+body:has(.em-find-dialog[open]) { overflow:hidden; }
+.em-find-dialog[open] { display:flex; flex-direction:column; overflow:hidden; }
+.em-find-dialog .panel-title { position:static; flex:none; padding:0 0 12px; }
+.em-find-dialog .search-form { flex:none; }
+.em-find-dialog .em-found { overflow-y:auto; overscroll-behavior:contain; }
+.em-find-dialog {
+  width:min(560px,calc(100% - 28px)); box-sizing:border-box; margin:12dvh auto auto;
+  padding:20px; border:0; border-radius:28px; max-height:76dvh;
+  background:rgb(var(--mdui-color-surface-container-high)); color:rgb(var(--mdui-color-on-surface));
+}
+.em-find-dialog::backdrop { background:#0007; }
+@media (prefers-reduced-motion:no-preference) {
+  .em-find-dialog[open], .em-find-dialog[open]::backdrop {
+    transition:opacity 240ms cubic-bezier(.2,0,0,1), transform 240ms cubic-bezier(.2,0,0,1);
+  }
+  .em-find-dialog:not(.is-visible), .em-find-dialog:not(.is-visible)::backdrop {
+    opacity:0; transition-duration:160ms; transition-timing-function:cubic-bezier(.4,0,1,1);
+  }
+  .em-find-dialog:not(.is-visible) { transform:translateY(-12px); }
+}
+.em-find-dialog .panel-title button { display:grid; place-items:center; width:42px; height:42px; border:none; border-radius:50%; cursor:pointer; color:inherit; background:var(--panel); }
+.search-form { display:flex; gap:8px; }
+.search-form label { flex:1; min-width:0; }
+.search-form .search-field,.search-form .search-submit {
+  box-sizing:border-box; height:48px; padding:0 18px; font:inherit; border:0; border-radius:32px;
+}
+.search-form .search-field { width:100%; color:inherit; background:rgb(var(--mdui-color-surface-container-highest)); }
+.search-form .search-field:focus { outline:2px solid var(--primary); }
+.search-form .search-submit { color:rgb(var(--mdui-color-on-primary)); background:var(--primary); cursor:pointer; }
+.em-found:not(:empty) { display:grid; margin-top:14px; font-size:15px; }
+.search-results .page-intro h1,.search-no-results .page-intro h1 { overflow-wrap:anywhere; }
+.em-found a { padding:13px 16px; border-radius:18px; color:inherit; overflow-wrap:anywhere; }
+.em-found a:is(:hover,:focus-visible) { background:rgb(var(--mdui-color-secondary-container)); color:rgb(var(--mdui-color-on-secondary-container)); }
+@media(max-width:899px), (max-height:540px) {
+  .em-find-dialog {
+    position:fixed; inset:var(--find-top,0px) 0 auto; margin:8px auto 0;
+    max-height:calc(var(--find-height,100dvh) - 16px - env(safe-area-inset-bottom));
+    padding:12px; width:calc(100% - 16px); max-width:560px; border-radius:24px;
+  }
+  .em-find-dialog .panel-title { font-size:18px; padding:0 0 6px 10px; }
+  .em-find-dialog .search-field { font-size:16px; padding-inline:12px; }
+  .em-find-dialog .search-submit { padding-inline:14px; }
+  .em-find-dialog .em-found:not(:empty) { margin-top:6px; }
+}
+@media(max-width:360px) { .em-ready .site-bar .brand span { display:none; } }
+.em-loader-choice small { display:block; color:rgb(var(--mdui-color-on-surface-variant)); font-size:12px; }
