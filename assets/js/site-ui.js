@@ -92,6 +92,14 @@ window.SiteUI = (() => {
     // Anchor to the actual button, including the left rail and WP admin bar.
     const rail = matchMedia("(min-width:900px)");
     const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+    const intensity = dialog.querySelector("#em-motion");
+    const root = document.documentElement;
+    intensity.value = root.dataset.motion || "full";
+    intensity.onchange = () => {
+      root.dataset.motion = intensity.value;
+      save("em-motion",intensity.value);
+      window.dispatchEvent(new Event("em-motion-change"));
+    };
     let motion;
     function position() {
       const rect = palette.getBoundingClientRect();
@@ -108,12 +116,16 @@ window.SiteUI = (() => {
     }
     function animate(reverse) {
       motion?.cancel();
-      if (reduced.matches) return;
-      motion = dialog.animate([
+      if (reduced.matches || intensity.value === "off") {
+        if (reverse) dialog.close();
+        return;
+      }
+      const light = intensity.value === "light";
+      motion = dialog.animate(light ? [{opacity:0},{opacity:1}] : [
         {opacity:0,transform:"scale(.12)",borderRadius:"80px"},
         {opacity:1,transform:"scale(1)",borderRadius:"26px"}
-      ], {duration:reverse ? 145 : 265, direction:reverse ? "reverse" : "normal",
-          easing:reverse ? "cubic-bezier(.4,0,1,1)" : "cubic-bezier(.2,0,0,1)"});
+      ], {duration:light ? 120 : reverse ? 145 : 295, direction:reverse ? "reverse" : "normal",
+          easing:light ? "ease-out" : reverse ? "cubic-bezier(.4,0,1,1)" : "cubic-bezier(.18,.86,.26,1.055)"});
       if (reverse) motion.onfinish = () => dialog.close();
     }
     palette.onclick = () => {
@@ -124,7 +136,7 @@ window.SiteUI = (() => {
       animate(false);
       window.addEventListener("resize",position);
     };
-    close.onclick = () => reduced.matches ? dialog.close() : animate(true);
+    close.onclick = () => animate(true);
     dialog.oncancel = e => { e.preventDefault(); close.click(); };
     dialog.onclick = e => {
       if (e.target !== dialog) return;

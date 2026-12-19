@@ -54,7 +54,7 @@
   <?php
   $landing = em_landing_page();
   $items = [
-      'center' => [ '中心', 'home', home_url( '/' ), $landing ],
+      'center' => [ '首页', 'home', home_url( '/' ), $landing ],
       'articles' => [ '文章', 'article', add_query_arg( 'em_archive', '1', home_url( '/' ) ), ! $landing && ! em_tools_view() && ( is_home() || is_archive() || is_search() || is_singular( 'post' ) || get_query_var( 'em_archive' ) ) ],
       'tools' => [ '工具', 'build', em_tools_url(), (bool) em_tools_view() ],
   ];
@@ -64,15 +64,15 @@
   ?>
   <script>
     (() => {
-      if (!matchMedia('(min-width:900px) and (prefers-reduced-motion:no-preference)').matches) return;
       const root = document.documentElement;
+      if (root.dataset.motion || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
       const navigation = performance.getEntriesByType('navigation')[0]?.type;
       if (navigation === 'back_forward' || location.hash) return;
       const landing = <?php echo wp_json_encode( $landing ); ?>;
       const entry = navigation === 'reload' || !document.referrer.startsWith(location.origin + '/');
       if (landing && entry) root.classList.add('tile-intro');
       try {
-        if (!localStorage.getItem('em-rail-seen-v2')) {
+        if (matchMedia('(min-width:900px)').matches && !localStorage.getItem('em-rail-seen-v2')) {
           root.classList.add('rail-intro');
           localStorage.setItem('em-rail-seen-v2', '1');
         }
@@ -82,22 +82,41 @@
       document.addEventListener('DOMContentLoaded', () => setTimeout(finish, 950), {once:true});
     })();
   </script>
-  <header class="site-bar">
+  <header class="site-bar" id="site-bar">
+    <button class="rail-toggle" type="button" aria-controls="site-bar"><mdui-icon name="menu"></mdui-icon></button>
     <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="ecomter 首页">
-      <img src="<?php echo esc_url( em_logo_url() ); ?>" width="40" height="40" alt=""><span>ecomter</span>
+      <img src="<?php echo esc_url( em_logo_url() ); ?>" width="40" height="40" alt=""><span>ecomter<small><?php echo esc_html( get_bloginfo( 'description' ) ?: 'Developer & Blogger' ); ?></small></span>
     </a>
     <button id="em-find" type="button" title="搜索文章（/）" aria-label="搜索文章" aria-haspopup="dialog">
       <mdui-icon name="search" aria-hidden="true"></mdui-icon><span>搜索</span>
     </button>
+    <div class="rail-group">探索</div>
     <nav aria-label="主导航">
       <?php foreach ( $items as $key => [ $label, $icon, $href, $active ] ) : ?>
         <a data-section="<?php echo esc_attr( $key ); ?>" href="<?php echo esc_url( $href ); ?>"<?php if ( $active ) echo ' aria-current="page"'; ?>>
-          <span><mdui-icon name="<?php echo esc_attr( $icon ); ?>" aria-hidden="true"></mdui-icon></span><?php echo esc_html( $label ); ?>
+          <span><mdui-icon data-icon="<?php echo esc_attr( $icon ); ?>" name="<?php echo esc_attr( $icon . ( $active ? '' : '--outlined' ) ); ?>" aria-hidden="true"></mdui-icon></span><?php echo esc_html( $label ); ?>
         </a>
       <?php endforeach; ?>
     </nav>
+    <div class="rail-private">
+      <div class="rail-group">个人</div>
+      <button type="button" data-library="saved" aria-haspopup="dialog"><mdui-icon name="bookmark--outlined"></mdui-icon>收藏夹</button>
+      <button type="button" data-library="recent" aria-haspopup="dialog"><mdui-icon name="history"></mdui-icon>阅读历史</button>
+    </div>
+    <?php
+    $first_posts = get_posts( [ 'numberposts' => 1, 'orderby' => 'date', 'order' => 'ASC', 'post_status' => 'publish' ] );
+    $first_date = $first_posts ? get_post_datetime( $first_posts[0] ) : false;
+    $days = $first_date ? $first_date->setTime( 0, 0 )->diff( current_datetime()->setTime( 0, 0 ) )->days + 1 : 0;
+    ?>
+    <section class="rail-tile" aria-label="动态磁贴"
+      data-count="<?php echo (int) wp_count_posts()->publish; ?>" data-days="<?php echo (int) $days; ?>">
+      <button type="button" class="tile-pause" aria-label="暂停轮换"><mdui-icon name="pause"></mdui-icon></button>
+      <a class="tile-content"><small></small><b></b></a>
+      <div class="tile-pages"></div>
+      <button type="button" class="tile-next" aria-label="下一张磁贴"><mdui-icon name="chevron_right"></mdui-icon></button>
+    </section>
     <div class="bar-settings">
-      <mdui-button-icon id="palette" aria-haspopup="dialog" aria-controls="colors" aria-expanded="false" icon="palette--outlined" title="个性化" aria-label="个性化"></mdui-button-icon>
+      <button type="button" id="palette" aria-haspopup="dialog" aria-controls="colors" aria-expanded="false" title="个性化" aria-label="个性化"><mdui-icon name="palette--outlined"></mdui-icon></button>
     </div>
   </header>
   <dialog class="em-find-dialog" aria-label="搜索文章">
@@ -123,8 +142,13 @@
         <label>正文字号<select id="em-size">
           <option value="">默认</option><option>16px</option><option>18px</option><option>20px</option><option>22px</option>
         </select></label>
+        <label>动效强度<select id="em-motion">
+          <option value="full">完整</option><option value="light">轻量</option><option value="off">关闭</option>
+        </select></label>
+        <small class="motion-note">系统已开启减少动态效果</small>
       </div>
       <p class="pref-sample">阅读，让想法慢慢成形。</p>
+      <label class="em-loader-choice"><span>侧栏动态磁贴<small>在桌面侧栏和手机抽屉中显示</small></span><mdui-switch id="em-tiles" aria-label="侧栏动态磁贴"></mdui-switch></label>
       <label class="em-loader-choice"><span>Logo 加载动画<small>关闭后使用顶部进度条</small></span><mdui-switch id="em-spinner" aria-label="Logo 加载动画"></mdui-switch></label>
     </div>
   </dialog>

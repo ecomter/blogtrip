@@ -238,6 +238,9 @@ add_action( 'wp_enqueue_scripts', function () {
     const colors = window.SiteThemeColors;
     let color, mode;
     try {
+        document.documentElement.classList.toggle('rail-wide',localStorage.getItem('em-rail') === 'wide');
+        const motion = localStorage.getItem('em-motion');
+        if (['light','off'].includes(motion)) document.documentElement.dataset.motion = motion;
         const font = localStorage.getItem('em-font');
         const size = localStorage.getItem('em-size');
         if (['serif','system'].includes(font)) document.documentElement.dataset.font = font;
