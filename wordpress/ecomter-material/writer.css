@@ -1,0 +1,9 @@
+.em-writer { color:#292536; font-size:13px; line-height:1.65; }
+.em-stats { margin:14px; padding:16px 18px; background:#eee9fb; color:#50416e; border-radius:20px 20px 20px 6px; }
+.em-stats strong { display:block; font-size:26px; font-weight:550; letter-spacing:-.03em; }
+.em-writer .components-button { color:#584386; border-radius:18px; height:auto; min-height:36px; white-space:normal; text-align:start; overflow-wrap:anywhere; line-height:1.5; }
+.em-writer .em-jump { width:100%; justify-content:flex-start; padding:7px 10px; }
+.em-writer .em-jump.is-pressed { background:#e9defe; color:#39245b; }
+.em-patterns { display:flex; flex-wrap:wrap; gap:6px; }
+.em-patterns .components-button { background:#f1eff7; padding:7px 12px; }
+.em-writer textarea.components-textarea-control__input { border-radius:12px; padding:10px; line-height:1.7; }

@@ -47,6 +47,7 @@ function mountReader(signal) {
     fit();
     if (location.hash) headings.find(h => '#' + encodeURIComponent(h.id) === location.hash)?.scrollIntoView();
   }
+  mountArticleTabs(content,signal);
   let current = -1;
   const update = () => {
     const end = Math.min(document.documentElement.scrollHeight - innerHeight, content.getBoundingClientRect().bottom + scrollY - innerHeight * .45);
@@ -177,4 +178,57 @@ function mountLikes(signal) {
   button.onclick = () => update(button.getAttribute('aria-pressed') === 'true' ? 'unlike' : 'like');
   window.addEventListener('pageshow', event => { if (event.persisted) update('read'); }, {signal});
   update('read');
+}
+
+function mountArticleTabs(content,signal) {
+  content.querySelectorAll('.em-tabs').forEach((group,n) => {
+    const panes = [...group.querySelectorAll(':scope > .em-pane')];
+    if (!panes.length || group.querySelector(':scope > .em-tablist')) return;
+    const list = document.createElement('div');
+    list.className = 'em-tablist';
+    list.setAttribute('role','tablist');
+    list.setAttribute('aria-label','内容切换 '+(n+1));
+    group.prepend(list);
+    function activate(index) {
+      panes.forEach((pane,i) => {
+        pane.hidden = index !== i;
+        list.children[i].tabIndex = pane.hidden ? -1 : 0;
+        list.children[i].setAttribute('aria-selected',String(!pane.hidden));
+      });
+    }
+    panes.forEach((pane,i) => {
+      const label = pane.querySelector(':scope > strong');
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = label?.textContent.trim() || '选项 '+(i+1);
+      if (label) label.hidden = true;
+      pane.id ||= 'em-pane-'+n+'-'+i;
+      pane.tabIndex = 0;
+      pane.setAttribute('role','tabpanel');
+      button.id = pane.id+'-tab';
+      button.setAttribute('role','tab');
+      button.setAttribute('aria-controls',pane.id);
+      pane.setAttribute('aria-labelledby',button.id);
+      button.onclick = () => activate(i);
+      button.onkeydown = e => {
+        const next = {ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:panes.length-1}[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        const index = (next+panes.length)%panes.length;
+        activate(index);
+        list.children[index].focus();
+      };
+      list.append(button);
+    });
+    function reveal() {
+      const index = panes.findIndex(pane => pane.querySelector(':target') || pane.matches(':target'));
+      if (index >= 0) {
+        activate(index);
+        group.querySelector(':target')?.scrollIntoView();
+      }
+    }
+    activate(0);
+    reveal();
+    window.addEventListener('hashchange',reveal,{signal});
+  });
 }

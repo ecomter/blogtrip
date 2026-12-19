@@ -71,3 +71,26 @@ add_action( 'manage_post_posts_custom_column', static function ( $column, $id ) 
     if ( 'em_likes' !== $column ) return;
     echo '<span class="em-total">' . esc_html( number_format_i18n( em_like_count( $id ) ) ) . '</span>';
 }, 10, 2 );
+
+// Keep writing tools out of the site editor and custom post types.
+add_action( 'enqueue_block_editor_assets', static function () {
+    $screen = get_current_screen();
+    if ( ! $screen || 'post' !== $screen->base || 'post' !== $screen->post_type ) return;
+    $version = wp_get_theme()->get( 'Version' );
+    wp_enqueue_script( 'em-writer', get_theme_file_uri( 'writer.js' ), [
+        'wp-plugins', 'wp-editor', 'wp-edit-post', 'wp-block-editor', 'wp-blocks',
+        'wp-components', 'wp-element', 'wp-data', 'wp-rich-text',
+    ], $version, true );
+    wp_enqueue_style( 'em-writer', get_theme_file_uri( 'writer.css' ), [], $version );
+} );
+
+add_action( 'after_setup_theme', static function () {
+    add_theme_support( 'editor-styles' );
+    add_editor_style( 'canvas.css' );
+} );
+
+add_action( 'enqueue_block_editor_assets', static function () {
+    if ( 'post' !== get_current_screen()->base ) return;
+    wp_enqueue_script( 'em-article-blocks', get_theme_file_uri( 'article-blocks.js' ),
+        [ 'wp-blocks', 'wp-element', 'wp-block-editor' ], wp_get_theme()->get( 'Version' ), true );
+} );

@@ -1,0 +1,26 @@
+.em-note,.em-tabs { margin-block:1.4em; padding:clamp(14px,3vw,22px); border-radius:20px; overflow-wrap:anywhere; }
+.em-note { --accent:#488be3; background:color-mix(in srgb,var(--accent) 11%,transparent); border-inline-start:4px solid var(--accent); border-start-start-radius:6px; }
+.em-warn { --accent:#df930e; }
+.em-danger { --accent:#e35358; }
+.em-ok { --accent:#279966; }
+.em-tip { --accent:#9461dc; }
+.em-note>strong,.em-note>select { font-size:.94em; font-weight:650; display:flex; align-items:center; gap:9px; }
+.em-note>strong::before { content:'i'; display:grid; place-items:center; background:color-mix(in srgb,var(--accent) 26%,transparent); width:1.55em; height:1.55em; border-radius:50%; }
+:is(.em-warn,.em-danger)>strong::before { content:'!'; }
+.em-ok>strong::before { content:'✓'; }
+.em-tip>strong::before { content:'✦'; }
+.em-tabs { border:1px solid color-mix(in srgb,currentColor 18%,transparent); min-width:0; }
+.em-pane>textarea,.em-pane>strong { font-weight:650; padding:.45em .85em; display:block; background:#9577bf19; border-radius:12px; }
+.em-note>:last-child,.em-pane>:last-child { margin-bottom:0; }
+.em-tablist { display:flex; overflow:auto; gap:5px; padding:4px; background:var(--panel); border-radius:24px; }
+.em-tablist button { font:600 .88em/1.5 var(--em-sans); padding:9px 17px; border-radius:24px; color:inherit; border:0; background:none; cursor:pointer; white-space:nowrap; }
+.em-tablist button[aria-selected=true] { background:rgb(var(--mdui-color-secondary-container)); color:rgb(var(--mdui-color-on-secondary-container)); }
+.em-tablist button:focus-visible { outline-offset:-3px; }
+.em-pane[role=tabpanel] { padding-top:12px; }
+@media print {
+  .em-tablist { display:none; }
+  .em-tabs .em-pane[hidden],.em-pane>strong[hidden] { display:block!important; }
+}
+@media screen { .em-pane[hidden],.em-pane>strong[hidden] { display:none!important; } }
+.entry-content details.wp-block-details { background:var(--panel); border-radius:16px; padding:14px 18px; }
+.entry-content details.wp-block-details summary { cursor:pointer; font-weight:600; }

@@ -275,3 +275,7 @@ add_action( 'wp_enqueue_scripts', function () {
     wp_enqueue_script( 'em-reader', get_theme_file_uri( 'reader.js' ), [ 'em-app' ], $version, $defer );
     wp_enqueue_script( 'em-navigation', get_theme_file_uri( 'navigation.js' ), [ 'em-reader' ], $version, $defer );
 } );
+
+add_action( 'enqueue_block_assets', static function () {
+    wp_enqueue_style( 'em-article-blocks', get_theme_file_uri( 'article-blocks.css' ), [], wp_get_theme()->get( 'Version' ) );
+} );
