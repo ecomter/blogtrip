@@ -11,6 +11,7 @@
           <div class="meta">
             <time datetime="<?php echo esc_attr( get_the_date( DATE_W3C ) ); ?>"><mdui-icon name="calendar_today"></mdui-icon><?php echo esc_html( get_the_date( 'Y 年 n 月 j 日' ) ); ?></time>
             <span class="read-time" hidden><mdui-icon name="schedule"></mdui-icon></span>
+            <button type="button" class="em-bookmarks" aria-haspopup="dialog"><mdui-icon name="bookmark_border"></mdui-icon>收藏夹</button>
             <?php edit_post_link( '编辑' ); ?>
           </div>
         </div>
@@ -38,6 +39,13 @@
             data-nonce="<?php echo esc_attr( wp_create_nonce( 'em_like_' . get_the_ID() ) ); ?>">
             <mdui-icon name="favorite_border" aria-hidden="true"></mdui-icon>
             <span>喜欢</span><strong><?php echo em_like_count( get_the_ID() ); ?></strong>
+          </button>
+          <button type="button" class="em-share" aria-haspopup="dialog"
+            data-site="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>"
+            data-summary="<?php echo esc_attr( wp_html_excerpt( em_card_excerpt( get_post() ), 175, '…' ) ); ?>"
+            data-cover="<?php echo esc_url( get_the_post_thumbnail_url( get_post(), 'large' ) ?: '' ); ?>"
+            data-url="<?php echo esc_url( get_permalink() ); ?>">
+            <mdui-icon name="share" aria-hidden="true"></mdui-icon>分享
           </button>
           <span role="status" class="like-message"></span>
         </div>

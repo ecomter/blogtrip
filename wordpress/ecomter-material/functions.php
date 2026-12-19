@@ -237,6 +237,12 @@ add_action( 'wp_enqueue_scripts', function () {
 (() => {
     const colors = window.SiteThemeColors;
     let color, mode;
+    try {
+        const font = localStorage.getItem('em-font');
+        const size = localStorage.getItem('em-size');
+        if (['serif','system'].includes(font)) document.documentElement.dataset.font = font;
+        if (['16px','18px','20px','22px'].includes(size)) document.documentElement.style.setProperty('--em-size',size);
+    } catch {}
     try { color = sessionStorage.getItem('last-theme-color'); } catch {}
     try { mode = localStorage.getItem('theme'); } catch {}
     // Keep the palette while reading. Start a fresh one on entry or reload.

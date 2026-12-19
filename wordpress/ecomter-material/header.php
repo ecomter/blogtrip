@@ -97,8 +97,7 @@
       <?php endforeach; ?>
     </nav>
     <div class="bar-settings">
-      <mdui-button-icon id="palette" icon="palette--outlined" title="外观设置" aria-label="外观设置"></mdui-button-icon>
-      <mdui-button-icon id="mode" icon="brightness_auto" aria-label="切换明暗模式"></mdui-button-icon>
+      <mdui-button-icon id="palette" aria-haspopup="dialog" aria-controls="colors" aria-expanded="false" icon="palette--outlined" title="个性化" aria-label="个性化"></mdui-button-icon>
     </div>
   </header>
   <dialog class="em-find-dialog" aria-label="搜索文章">
@@ -106,10 +105,27 @@
     <?php get_search_form(); ?>
     <div class="em-found" role="status"></div>
   </dialog>
-  <mdui-dialog id="colors" headline="外观设置" close-on-overlay-click close-on-esc>
-    <div class="swatches"></div>
-    <label class="em-loader-choice"><span>Logo 加载动画<small>关闭后使用顶部进度条</small></span><mdui-switch id="em-spinner" aria-label="Logo 加载动画"></mdui-switch></label>
-    <mdui-button slot="action" variant="text" id="reset" icon="shuffle">随机换色</mdui-button>
-    <mdui-button slot="action" variant="text" id="close">关闭</mdui-button>
-  </mdui-dialog>
+  <dialog id="colors" aria-labelledby="pref-title">
+    <div class="pref-head">
+      <strong id="pref-title">个性化</strong>
+      <button type="button" id="close" aria-label="关闭" autofocus><mdui-icon name="close"></mdui-icon></button>
+    </div>
+    <div class="pref-body">
+      <div class="pref-row">明暗模式<mdui-button id="mode" variant="tonal" icon="brightness_auto">跟随系统</mdui-button></div>
+      <div class="pref-row">主题色<mdui-button variant="text" id="reset" icon="shuffle">随机换色</mdui-button></div>
+      <div class="swatches" role="group" aria-label="主题色"></div>
+      <div class="pref-type">
+        <label>网站字体<select id="em-font">
+          <option value="default">思源黑体</option>
+          <option value="system">系统默认</option>
+          <option value="serif">宋体 / 衬线</option>
+        </select></label>
+        <label>正文字号<select id="em-size">
+          <option value="">默认</option><option>16px</option><option>18px</option><option>20px</option><option>22px</option>
+        </select></label>
+      </div>
+      <p class="pref-sample">阅读，让想法慢慢成形。</p>
+      <label class="em-loader-choice"><span>Logo 加载动画<small>关闭后使用顶部进度条</small></span><mdui-switch id="em-spinner" aria-label="Logo 加载动画"></mdui-switch></label>
+    </div>
+  </dialog>
   <mdui-snackbar class="app-snackbar"></mdui-snackbar>

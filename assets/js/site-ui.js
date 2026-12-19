@@ -51,7 +51,7 @@ window.SiteUI = (() => {
   }
   function choose(color) {
     applyColor(color);
-    dialog.open = false;
+    if (!dialog.matches("dialog")) dialog.open = false;
   }
   for (const color of colors) {
     const button = document.createElement("button");
@@ -86,8 +86,72 @@ window.SiteUI = (() => {
       if (event.persisted) applyColor(randomColor(activeColor));
     });
   }
-  document.querySelector("#palette").onclick = () => dialog.open = true;
-  document.querySelector("#close").onclick = () => dialog.open = false;
+  const palette = document.querySelector("#palette");
+  const close = document.querySelector("#close");
+  if (dialog.matches("dialog")) {
+    // Anchor to the actual button, including the left rail and WP admin bar.
+    const rail = matchMedia("(min-width:900px)");
+    const reduced = matchMedia("(prefers-reduced-motion:reduce)");
+    let motion;
+    function position() {
+      const rect = palette.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+      const top = rail.matches ? 12 : rect.bottom + 12;
+      dialog.style.maxHeight = 'calc(100dvh - ' + (top + 12) + 'px)';
+      const left = rail.matches ? rect.right + 14 : Math.max(12, rect.right - dialog.offsetWidth);
+      const bottomLimit = document.documentElement.clientHeight - dialog.offsetHeight - 12;
+      const start = rail.matches ? Math.max(top,Math.min(rect.bottom-dialog.offsetHeight,bottomLimit)) : top;
+      dialog.style.left = left + 'px';
+      dialog.style.top = start + 'px';
+      dialog.style.transformOrigin = (x-left) + 'px ' + (y-start) + 'px';
+    }
+    function animate(reverse) {
+      motion?.cancel();
+      if (reduced.matches) return;
+      motion = dialog.animate([
+        {opacity:0,transform:"scale(.12)",borderRadius:"80px"},
+        {opacity:1,transform:"scale(1)",borderRadius:"26px"}
+      ], {duration:reverse ? 145 : 265, direction:reverse ? "reverse" : "normal",
+          easing:reverse ? "cubic-bezier(.4,0,1,1)" : "cubic-bezier(.2,0,0,1)"});
+      if (reverse) motion.onfinish = () => dialog.close();
+    }
+    palette.onclick = () => {
+      dialog.showModal();
+      palette.setAttribute("aria-expanded","true");
+      dialog.querySelector(".pref-body").scrollTop = 0;
+      position();
+      animate(false);
+      window.addEventListener("resize",position);
+    };
+    close.onclick = () => reduced.matches ? dialog.close() : animate(true);
+    dialog.oncancel = e => { e.preventDefault(); close.click(); };
+    dialog.onclick = e => {
+      if (e.target !== dialog) return;
+      const r = dialog.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close.click();
+    };
+    dialog.onclose = () => {
+      motion?.cancel();
+      palette.setAttribute("aria-expanded","false");
+      window.removeEventListener("resize",position);
+    };
+    const font = dialog.querySelector("#em-font");
+    const size = dialog.querySelector("#em-size");
+    font.value = document.documentElement.dataset.font || "default";
+    size.value = document.documentElement.style.getPropertyValue("--em-size");
+    font.onchange = size.onchange = () => {
+      document.documentElement.dataset.font = font.value;
+      document.documentElement.style.setProperty("--em-size",size.value);
+      save("em-font",font.value);
+      save("em-size",size.value);
+      window.dispatchEvent(new Event("resize"));
+    };
+  } else {
+    // The standalone homepage and tool pages still use MDUI dialogs.
+    palette.onclick = () => dialog.open = true;
+    close.onclick = () => dialog.open = false;
+  }
   document.querySelector("#reset").onclick = () => choose(randomColor(activeColor));
 
   const toggle = document.querySelector("#mode");
@@ -97,6 +161,7 @@ window.SiteUI = (() => {
   function applyMode() {
     mdui.setTheme(modes[current]);
     toggle.icon = ["brightness_auto", "light_mode", "dark_mode"][current];
+    if (toggle.matches("mdui-button")) toggle.textContent = labels[current];
     toggle.title = labels[current] + "，点击切换到" + labels[(current + 1) % modes.length];
     toggle.setAttribute("aria-label", toggle.title);
   }
@@ -104,7 +169,7 @@ window.SiteUI = (() => {
     current = (current + 1) % modes.length;
     applyMode();
     save("theme", modes[current]);
-    showSnackbar("外观已设为" + labels[current]);
+    if (!dialog.matches("dialog")) showSnackbar("外观已设为" + labels[current]);
   };
   applyMode();
   if (embedded) {
