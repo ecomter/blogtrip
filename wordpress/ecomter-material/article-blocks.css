@@ -24,3 +24,43 @@
 @media screen { .em-pane[hidden],.em-pane>strong[hidden] { display:none!important; } }
 .entry-content details.wp-block-details { background:var(--panel); border-radius:16px; padding:14px 18px; }
 .entry-content details.wp-block-details summary { cursor:pointer; font-weight:600; }
+
+/* Core lists keep their native editing and nesting behavior. */
+:is(ul,ol):is(.is-style-timeline,.is-style-steps) {
+  list-style:none; padding-inline-start:0; counter-reset:em-item;
+}
+:is(.is-style-timeline,.is-style-steps)>li {
+  position:relative; padding:0 0 1.2em 2.7em; counter-increment:em-item; margin:0;
+}
+:is(.is-style-timeline,.is-style-steps)>li:not(:last-child)::after {
+  content:""; position:absolute; inset:.9em auto -.9em .94em;
+  border-inline-start:2px solid color-mix(in srgb,currentColor 20%,transparent);
+}
+:is(.is-style-timeline,.is-style-steps)>li::before {
+  content:counter(em-item); position:absolute; left:0; top:0; z-index:1;
+  display:grid; place-items:center; width:1.95em; height:1.95em; border-radius:50%;
+  background:var(--primary,#65529b); color:rgb(var(--mdui-color-on-primary,255,255,255));
+  font-weight:600;
+}
+.is-style-timeline>li::before { content:""; top:.58em; left:.62em; width:.72em; height:.72em; }
+.em-resource {
+  display:flex; align-items:center; gap:16px; padding:18px; margin:1.2em 0; overflow-wrap:anywhere;
+  border-radius:22px; background:var(--panel,#f4f2fa); color:inherit; line-height:1.55; text-decoration:none;
+}
+.em-resource>span {
+  display:grid; place-items:center; width:46px; height:46px; flex:none; border-radius:16px;
+  font-size:24px; background:rgb(var(--mdui-color-secondary-container,227,222,247));
+  color:rgb(var(--mdui-color-on-secondary-container,47,40,76));
+}
+.em-resource>div>div,.em-resource small { font-size:.86em; color:var(--muted,#575464); }
+.em-resource small { display:block; margin-top:4px; }
+a.em-resource:hover { outline:2px solid var(--primary); }
+:is(.entry-content,.editor-styles-wrapper) kbd {
+  display:inline-block; font:600 .85em/1.5 var(--em-mono,monospace); padding:0 .46em;
+  border:1px solid color-mix(in srgb,currentColor 35%,transparent); border-bottom-width:3px;
+  background:var(--panel,#f4f2fa); color:inherit; border-radius:7px; vertical-align:.05em;
+}
+.entry-content a.em-resource { text-decoration:none; color:inherit; }
+.em-resource>span { font-family:system-ui,sans-serif; }
+.wp-block-em-preview.em-resource>span { font-size:0; }
+.wp-block-em-preview.em-resource>span::before { content:"↑"; font-size:24px; transform:rotate(45deg); }

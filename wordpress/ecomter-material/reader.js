@@ -1,18 +1,16 @@
 function mountReader(signal) {
   const content = document.querySelector('.entry-content');
+  if (!content || content.querySelector('.post-password-form')) return;
+  mountMedia(content,signal);
   const bar = document.querySelector('.read-progress');
-  if (!content || !bar || content.querySelector('.post-password-form')) return;
+  if (!bar) return;
   const units = content.textContent.match(/[\p{Script=Han}]|[\p{L}\d]+?(?=[\p{Script=Han}]|[^\p{L}\d]|$)/gu)?.length || 0;
   const time = document.querySelector('.read-time');
   if (units) {
     time.append('约 ' + Math.ceil(units / 350) + ' 分钟');
     time.hidden = false;
   }
-  if (content.querySelector('pre > code')) loadSyntax().then(() => {
-    if (!signal.aborted) highlightBlocks(content);
-  }).catch(() => {});
-  for (const code of content.querySelectorAll('pre > code')) addCopyButton(code);
-  for (const a of content.querySelectorAll('a[href]:not(.wp-block-button__link)')) {
+  for (const a of content.querySelectorAll('a[href]:not(.wp-block-button__link,.em-resource)')) {
     if (a.querySelector('img,svg') || !a.textContent.trim() || !/^https?:$/.test(a.protocol)) continue;
     a.classList.add('story-link');
     if (a.origin !== location.origin) a.classList.add('external');
@@ -70,6 +68,18 @@ function mountReader(signal) {
 }
 
 function addCopyButton(code) {
+  const raw = code.textContent;
+  const fold = document.createElement('button');
+  fold.className = 'copy-code em-fold';
+  fold.type = 'button';
+  function toggle(closed) {
+    code.hidden = closed;
+    fold.textContent = closed ? '展开' : '折叠';
+    fold.setAttribute('aria-expanded',String(!closed));
+  }
+  toggle(code.parentElement.classList.contains('em-fold-code'));
+  fold.onclick = () => toggle(!code.hidden);
+  code.before(fold);
   const pre = code.parentElement;
   pre.dataset.syntax ||= 'Text';
   const btn = document.createElement('button');
@@ -81,9 +91,10 @@ function addCopyButton(code) {
   btn.onclick = async () => {
     clearTimeout(reset);
     try {
-      await navigator.clipboard.writeText(code.innerText);
+      await navigator.clipboard.writeText(raw);
       btn.textContent = '✓ 已复制';
     } catch {
+      toggle(false);
       const range = document.createRange();
       range.selectNodeContents(code);
       const selection = window.getSelection();
@@ -122,11 +133,12 @@ function highlightBlocks(content) {
       else lang = 'plaintext';
     }
     if (['cmd','bat','batch','dos'].includes(lang)) lang = 'wincli';
+    const label = lang;
     if (!hljs.getLanguage(lang)) lang = 'plaintext';
     if (!code.childElementCount) {
       code.innerHTML = hljs.highlight(raw, {language:lang,ignoreIllegals:true}).value;
     }
-    pre.dataset.syntax = lang === 'wincli' ? 'Windows CMD' : lang === 'plaintext' ? 'Text' : lang.toUpperCase();
+    pre.dataset.syntax = lang === 'wincli' ? 'Windows CMD' : label === 'plaintext' ? 'Text' : label.toUpperCase();
   }
 }
 
@@ -231,4 +243,109 @@ function mountArticleTabs(content,signal) {
     reveal();
     window.addEventListener('hashchange',reveal,{signal});
   });
+}
+
+// Reopen syntax spans across line breaks without parsing code as HTML.
+function numberLines(code) {
+  const ranges = (code.parentElement.className.match(/\bem-lines-([\d_-]+)/)?.[1] || '')
+    .split('_').map(part=>part.split('-').map(Number));
+  const output = document.createDocumentFragment();
+  let line, number = 0;
+  function start() {
+    line = document.createElement('span');
+    line.className = 'em-line';
+    line.dataset.number = ++number;
+    if (ranges.some(([a,b=a])=>a<=number && number<=b)) line.classList.add('em-mark');
+    output.append(line);
+  }
+  start();
+  const walker = document.createTreeWalker(code,NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    const parents = [];
+    for (let p=node.parentElement;p!==code;p=p.parentElement) parents.push(p);
+    node.data.split('\n').forEach((part,i)=>{
+      if (i) { output.append('\n'); start(); }
+      if (!part) return;
+      let child = document.createTextNode(part);
+      for (const parent of parents) {
+        const wrapper = parent.cloneNode(false);
+        wrapper.append(child);
+        child = wrapper;
+      }
+      line.append(child);
+    });
+  }
+  code.replaceChildren(output);
+}
+
+function mountMedia(content,signal) {
+  if (content.dataset.mediaReady) return;
+  content.dataset.mediaReady = "1";
+  const codes = [...content.querySelectorAll('pre > code:only-child')];
+  codes.forEach(addCopyButton);
+  if (codes.length) loadSyntax().then(()=>{
+    if (!signal.aborted) highlightBlocks(content);
+  }).catch(()=>{}).finally(()=>{
+    if (!signal.aborted) codes.forEach(numberLines);
+  });
+  for (const card of content.querySelectorAll("a.em-resource")) {
+    const domain = card.querySelector("small");
+    if (domain) domain.textContent = (card.classList.contains("wp-block-em-download") ? "下载 · " : "") + card.hostname;
+  }
+  for (const a of content.querySelectorAll('a.wp-block-em-download')) {
+    if (a.origin === location.origin) a.download = '';
+  }
+  for (const image of content.querySelectorAll('img')) {
+    if (image.closest('button,.wp-lightbox-container,.emoji,.wp-smiley,[role=button]')) continue;
+    const link = image.closest('a');
+    if (link && !/\.(png|jpe?g|gif|avif|webp|svg)$/i.test(link.pathname)) continue;
+    if (link && !["http:","https:"].includes(link.protocol)) continue;
+    const trigger = link || image;
+    if (!link) {
+      image.tabIndex = 0;
+      image.setAttribute('role','button');
+      image.setAttribute('aria-label','放大查看 '+image.alt);
+      image.onkeydown = e=>{
+        if (['Enter',' '].includes(e.key)) { e.preventDefault(); image.click(); }
+      };
+    }
+    trigger.setAttribute('aria-haspopup','dialog');
+    image.classList.add('em-zoomable');
+    trigger.addEventListener('click',e=>{
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const dialog = document.createElement('dialog');
+      dialog.className = 'em-viewer';
+      dialog.setAttribute('aria-label','图片查看器');
+      dialog.innerHTML = '<div><button type="button">放大</button><button type="button">关闭</button></div><section><img alt=""></section><p></p>';
+      const [zoom,close] = dialog.querySelectorAll('button');
+      const large = dialog.querySelector('img');
+      large.alt = image.alt;
+      large.src = link?.href || image.currentSrc || image.src;
+      large.onerror = () => { large.onerror=null; large.src=image.src; };
+      dialog.querySelector('p').textContent = image.closest('figure,.wp-caption')?.querySelector('figcaption,.wp-caption-text')?.textContent || image.alt;
+      const area = large.parentElement;
+      function resize(x=.5,y=.5) {
+        const width = large.offsetWidth;
+        const expanded = dialog.classList.toggle('expanded');
+        zoom.textContent = expanded ? '还原' : '放大';
+        if (expanded) {
+          large.style.width = width*2+'px';
+          area.scrollTo(large.offsetWidth*x-area.clientWidth/2,large.offsetHeight*y-area.clientHeight/2);
+        } else large.style.width = '';
+      }
+      zoom.onclick = ()=>resize();
+      large.ondblclick = ev=>resize(ev.offsetX/large.width,ev.offsetY/large.height);
+      close.onclick = ()=>dialog.close();
+      dialog.onclick = ev=>{ if (ev.target===dialog || ev.target===area) dialog.close(); };
+      const cleanup = ()=>dialog.close();
+      signal.addEventListener('abort',cleanup,{once:true});
+      dialog.onclose = ()=>{ signal.removeEventListener('abort',cleanup); dialog.remove(); };
+      document.body.append(dialog);
+      dialog.showModal();
+      close.focus();
+    });
+  }
 }

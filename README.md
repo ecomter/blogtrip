@@ -1,4 +1,4 @@
-# Blogtrip · ecomter Material 0.8.0
+# Blogtrip · ecomter Material 0.8.3
 
 个人站点部署笔记。WordPress 主题在 `wordpress/ecomter-material/`，与根目录的静态首页共用 `assets/`、`lib/` 和 MDUI。线上只更新主题目录，保留 WordPress 根目录的 `index.php`、配置和上传文件。
 
@@ -11,7 +11,7 @@ git clone --branch master https://github.com/ecomter/blogtrip.git
 cd blogtrip
 ```
 
-后续更新在仓库根目录执行 `git pull --ff-only origin master`。先确认当前分支是 `master`，有本地修改时先检查 `git status`。需要固定到本次版本时，可在提交历史中找到 0.8.0 对应的提交。
+后续更新在仓库根目录执行 `git pull --ff-only origin master`。先确认当前分支是 `master`，有本地修改时先检查 `git status`。
 
 将下面的 `WP` 改为包含 `wp-config.php` 的站点根目录。使用对主题目录有写权限的账号执行。已有主题会先备份到用户目录，记下输出的备份路径。
 
@@ -47,17 +47,17 @@ cd blogtrip
 3. 在「设置 → 常规」检查站点名称、副标题和两个站点地址。使用 HTTPS，确保分享链接和二维码指向正式域名。
 4. 按需发布别名为 `about` 和 `friends` 的顶级页面，导航会自动显示「关于」和「友链」。友链条目在后台「链接」中维护。
 
-## 常改的位置
+## 主题控制台
 
-| 内容 | 仓库文件 |
-| --- | --- |
-| 首页介绍、项目和 GitHub 链接 | `wordpress/ecomter-material/front-page.php` |
-| 侧栏昵称、导航、个性化面板 | `wordpress/ecomter-material/header.php` |
-| 版权、联系邮箱和社交链接 | `wordpress/ecomter-material/footer.php` |
-| 动效、抽屉、收藏和动态磁贴 | `wordpress/ecomter-material/navigation.js`、`style.css` |
-| 主题色候选和一言接口 | `assets/js/site-config.js` |
+用具备编辑主题选项权限的账号打开「外观 → 主题控制台」，也可以从「外观 → 自定义」进入。作者账号只能使用文章编辑工具。
 
-修改在仓库里做，再同步到站点。直接改线上主题文件，下次部署会覆盖同名文件。更新 CSS 或 JS 时同步修改主题 `style.css` 头部的 `Version`，WordPress 会用它生成资源版本参数。
+- 在「个人资料」中修改昵称、头像、签名和首页介绍。头像留空时使用站点图标。
+- 项目、社交链接和导航支持逐项添加、移动、删除。导航内置标识有 `center`（首页）、`articles`（文章）、`tools`（工具）、`friends`（友链）、`about`（关于），外部链接填写完整 HTTPS 地址。
+- 「导航与磁贴」可设置磁贴默认可见性、轮换间隔和固定寄语。「访客默认外观」可设主题色、字体与动效。访客已有的个人选择优先。
+- 「分享海报」可调整署名、强调色、二维码提示和封面。「搜索与社交摘要」管理首页标题、描述及默认分享图片。已有 SEO 插件接管元数据时，请同时检查插件设置。
+- 在控制台分区列表底部导出 JSON 备份。导入和恢复默认值先修改预览，检查桌面和手机效果后点「发布」。备份包含图片地址，不含媒体文件、文章或访客数据。
+
+主题代码在 `wordpress/ecomter-material/`，调色板和一言接口在 `assets/js/site-config.js`。修改 CSS 或 JS 后同步更新 `style.css` 的 `Version`，以刷新资源缓存。
 
 ## 上线检查和回滚
 

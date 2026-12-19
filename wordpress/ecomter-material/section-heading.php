@@ -6,7 +6,9 @@
       <p><?php echo esc_html( $args['subtitle'] ); ?></p>
     <?php endif; ?>
     <?php if ( is_page( 'about' ) ) : ?>
-      <a href="https://github.com/ecomter">GitHub ↗</a>
+      <?php if ( em_option( 'github' ) ) : ?>
+      <a href="<?php echo esc_url( em_option( 'github' ) ); ?>">GitHub ↗</a>
+      <?php endif; ?>
       <a href="<?php echo esc_url( home_url( '/#posts' ) ); ?>">阅读文章</a>
     <?php endif; ?>
   </div>

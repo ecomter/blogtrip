@@ -50,6 +50,7 @@ window.SiteUI = (() => {
     }
   }
   function choose(color) {
+    if (window.emDefaults && !window.emDefaults.preview) save("em-color",color);
     applyColor(color);
     if (!dialog.matches("dialog")) dialog.open = false;
   }

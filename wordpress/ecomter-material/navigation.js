@@ -145,14 +145,14 @@ function loadSyntax() {
   const labels = ['最近阅读','已发布文章','写作天数','每日一言'];
   let page = 0, timer, quote = '';
   let paused = read('em-tile-pause') === '1';
-  const archive = nav.querySelector('[data-section="articles"]').href;
+  const archive = tile.dataset.archive;
   function renderTile(animate = false) {
     const latest = recent()[0];
     const text = document.querySelector('#card-quote-text');
     if (text?.textContent && !document.querySelector('#btn-copy-quote')?.disabled) quote = text.textContent;
     const daily = ['温故而知新。','千里之行，始于足下。','学而时习之，不亦说乎。','不积跬步，无以至千里。'];
     const values = [latest?.[1] || '去读一篇文章',tile.dataset.count+' 篇',tile.dataset.days+' 天',
-      quote || daily[Math.floor(Date.now()/86400000)%daily.length]];
+      tile.dataset.quote || quote || daily[Math.floor(Date.now()/86400000)%daily.length]];
     tileBody.querySelector('small').textContent = labels[page];
     tileBody.querySelector('b').textContent = values[page];
     tileBody.title = values[page];
@@ -173,7 +173,7 @@ function loadSyntax() {
     pause.querySelector('mdui-icon').name = paused ? 'play_arrow' : 'pause';
     if (!enabled || tile.hidden || document.hidden || (!desktop.matches && !(panel.open && panel.contains(tile))) ||
         (matchMedia('(hover:hover)').matches && tile.matches(':hover')) || tile.querySelector(':focus-visible')) return;
-    timer = setInterval(nextTile,6500);
+    timer = setInterval(nextTile,Number(window.emDefaults.seconds)*1000);
   }
   function nextTile() {
     page = (page+1)%labels.length;
@@ -192,7 +192,7 @@ function loadSyntax() {
     store('em-tile-pause',paused ? '1':'0');
     schedule();
   };
-  tileSwitch.checked = read('em-tiles') !== 'off';
+  tileSwitch.checked = window.emDefaults.preview || !read('em-tiles') ? window.emDefaults.tiles : read('em-tiles') !== 'off';
   tile.hidden = !tileSwitch.checked;
   tileSwitch.addEventListener('change',() => {
     tile.hidden = !tileSwitch.checked;
@@ -236,7 +236,7 @@ function loadSyntax() {
     }
     const social = document.createElement('div');
     social.className = 'drawer-social';
-    for (const item of document.querySelectorAll('footer .footer-links mdui-button[href^="https://github.com/"],footer .footer-links mdui-button[href^="mailto:"]')) {
+    for (const item of document.querySelectorAll('footer .footer-links [data-social]')) {
       social.append(item.cloneNode(true));
     }
     fragment.append(social);
@@ -376,7 +376,7 @@ function loadSyntax() {
         } catch { SiteUI.showSnackbar('分享面板加载失败，请重试'); }
       };
     }
-    home = !!nav.querySelector('[data-section="center"][aria-current]');
+    home = !!document.querySelector('main .hero#about');
     heading.textContent = document.querySelector('main .story-head h1')?.textContent || '';
     recordReading();
     renderTile();
@@ -582,7 +582,7 @@ function loadSyntax() {
     }
   }
   document.addEventListener('click', e => {
-    if (e.defaultPrevented || e.button || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
+    if (window.emDefaults.preview || e.defaultPrevented || e.button || e.ctrlKey || e.altKey || e.metaKey || e.shiftKey) return;
     const link = e.composedPath().find(n=>n.matches?.('mdui-button[href],a[href]'));
     if (!link || link.hasAttribute('download') || link.closest('#wpadminbar,[contenteditable]') ||
         (link.getAttribute('target') && link.getAttribute('target') !== '_self')) return;

@@ -92,5 +92,5 @@ add_action( 'after_setup_theme', static function () {
 add_action( 'enqueue_block_editor_assets', static function () {
     if ( 'post' !== get_current_screen()->base ) return;
     wp_enqueue_script( 'em-article-blocks', get_theme_file_uri( 'article-blocks.js' ),
-        [ 'wp-blocks', 'wp-element', 'wp-block-editor' ], wp_get_theme()->get( 'Version' ), true );
+        [ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-hooks' ], wp_get_theme()->get( 'Version' ), true );
 } );

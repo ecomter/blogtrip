@@ -174,7 +174,7 @@ export function openShare(button) {
     while (blobs.length) URL.revokeObjectURL(blobs.pop());
     result.textContent = '正在生成分享图…';
     const font = getComputedStyle(article.querySelector('.entry-content')).fontFamily;
-    const accent = window.SiteUI.color || '#514784';
+    const accent = button.dataset.accent || window.SiteUI.color || '#514784';
     const key = font + accent;
     if (previews.get(button)?.key !== key) previews.set(button,{key});
     const cache = previews.get(button);
@@ -183,7 +183,7 @@ export function openShare(button) {
       if (!cache[format]) {
         const text = format === 'summary' ? summary : body;
         const meta = {
-          site:button.dataset.site || location.hostname,
+          scan:button.dataset.scan, site:button.dataset.site || location.hostname,
           date:article.querySelector('time')?.dateTime.slice(0,10) || '',
           accent, font, url:new URL(url).href
         };
@@ -343,7 +343,7 @@ function draw(page,index,count,meta,cover,qr) {
   ctx.globalAlpha = 1;
   ctx.fillStyle = '#252530';
   ctx.font = 'bold 36px ' + meta.font;
-  ctx.fillText(qr ? '扫码阅读原文' : '原文链接',70,footer+85);
+  ctx.fillText(qr ? meta.scan : '原文链接',70,footer+85);
   ctx.font = '26px ' + meta.font;
   const host = new URL(meta.url).host;
   const caption = qr ? (ctx.measureText(host).width > 476 ? '长按识别二维码' : host) : meta.url;

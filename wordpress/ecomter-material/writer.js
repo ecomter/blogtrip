@@ -46,6 +46,10 @@
       key:item.id, className:'em-jump', isPressed:selected === item.id,
       style:{paddingInlineStart: 10 + Math.max(0,(item.depth || 2)-2)*10}
     });
+    function list(style) {
+      const items = Array.from({length:3},()=>wp.blocks.createBlock('core/list-item'));
+      insertBlocks([wp.blocks.createBlock('core/list',{ordered:style==='steps',className:'is-style-'+style},items)],blocks.length);
+    }
     function append(headings) {
       const create = wp.blocks.createBlock;
       const batch = headings.flatMap(content => [
@@ -60,6 +64,10 @@
           '约 '+Math.ceil(count/400)+' 分钟 · '+outline.length+' 个标题'),
         panel('文章大纲', outline.length ? outline.map(jump) : '添加小标题后，可在这里跳转。'),
         panel('追加到文末', h('div',{className:'em-patterns'},
+          button('时间轴',()=>list('timeline')),
+          button('步骤条',()=>list('steps')),
+          button('下载卡片',()=>insertBlocks([wp.blocks.createBlock('em/download')],blocks.length)),
+          button('链接预览',()=>insertBlocks([wp.blocks.createBlock('em/preview')],blocks.length)),
           button('警告框',()=>insertBlocks([wp.blocks.createBlock('em/notice',{tone:'warn'},[wp.blocks.createBlock('core/paragraph')])],blocks.length)),
           button('选项卡',()=>insertBlocks([wp.blocks.createBlock('em/tabs',{},['方案一','方案二'].map(label=>wp.blocks.createBlock('em/tab',{label},[wp.blocks.createBlock('core/paragraph')])))],blocks.length)),
           button('折叠内容',()=>insertBlocks([wp.blocks.createBlock('core/details')],blocks.length)),

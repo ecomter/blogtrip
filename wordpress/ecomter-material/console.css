@@ -1,0 +1,18 @@
+#accordion-panel-em_console>.accordion-section-title { color:#52418c; background:#f0ebff; }
+#sub-accordion-panel-em_console .accordion-section-title,
+.em-transfer { background:#fff; border:0; border-radius:18px; margin:6px 12px; padding:14px; }
+#sub-accordion-panel-em_console .accordion-section-title:hover { background:#ebe5fc; color:#483879; }
+.em-transfer { margin-top:18px; color:#453865; }
+.em-transfer button { padding:8px 12px; background:#ece5fb; color:#443376; border-radius:24px; border:0; cursor:pointer; }
+.em-transfer button:hover { background:#594487; color:#fff; }
+[id^=customize-control-em_console_] :is(input[type=text],input[type=url],input[type=email],select,textarea) { border-radius:12px; padding:8px; border-color:#aaa5bc; }
+[id^=customize-control-em_console_] textarea { min-height:120px; line-height:1.65; }
+#customize-control-em_console_projects textarea { min-height:225px; }
+.em-rows fieldset { background:#fff; border-radius:16px; padding:14px; margin-bottom:10px; }
+.em-rows label { display:block; font-size:12px; margin-bottom:7px; color:#554e6d; }
+.em-rows button { background:#eee9fa; border:none; padding:6px 11px; color:#483579; border-radius:16px; margin:4px 4px 0 0; cursor:pointer; }
+.em-rows fieldset button:last-child { background:#fff0ec; color:#8c3629; }
+.em-rows button:hover { background:#574384; color:white; }
+.em-rows>button { background:#574384; color:white; padding:10px 15px; }
+.em-rows input { margin-top:2px; }
+.em-rows p { color:#5b5870; }

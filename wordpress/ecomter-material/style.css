@@ -1,7 +1,7 @@
 /*
 Theme Name: ecomter Material
 Description: 使用 MDUI 的个人主页与技术博客，支持 WordPress 区块编辑器。
-Version: 0.8.1-beta2
+Version: 0.8.3
 Requires at least: 6.3
 Requires PHP: 8.0
 Text Domain: ecomter-material
@@ -918,3 +918,36 @@ button.share-preview::after {
   35% { mask:none; border-radius:24%; rotate:48deg; scale:1; }
   70% { mask:none; border-radius:50%; rotate:90deg; scale:1; }
 }
+
+.entry-content pre[data-syntax]::before { padding-right:166px; text-overflow:ellipsis; overflow:hidden; }
+.entry-content .em-fold { right:94px; }
+.entry-content pre[data-syntax] code:has(.em-line) {
+  display:grid; grid-template-columns:minmax(100%,max-content); padding:12px 0; white-space:normal;
+}
+.entry-content pre[data-syntax] code[hidden] { display:none!important; }
+.em-line { white-space:pre; padding-inline:12px 20px; }
+.em-line::before {
+  content:attr(data-number); display:inline-block; min-width:3.3ch; text-align:right;
+  margin-right:1.4em; color:var(--muted); user-select:none; font-size:.85em;
+}
+.em-mark { background:rgb(var(--mdui-color-primary-container)); box-shadow:inset 3px 0 var(--primary); }
+.entry-content figcaption { margin-top:8px; font-size:.85em; text-align:center; color:var(--muted); }
+.em-zoomable { cursor:zoom-in; }
+body:has(.em-viewer[open]) { overflow:hidden; }
+.em-viewer[open] {
+  display:grid; grid-template-rows:auto minmax(0,1fr) auto; gap:12px; border:0;
+  width:100%; height:100dvh; max-width:none; max-height:none; padding:16px;
+  background:#101017ed; color:white; text-align:center;
+}
+.em-viewer::backdrop { background:#101017; }
+.em-viewer>div { display:flex; gap:10px; justify-content:flex-end; }
+.em-viewer button { font:inherit; background:#ffffff24; color:inherit; border:none; border-radius:24px; padding:9px 18px; cursor:pointer; }
+.em-viewer section { display:flex; overflow:auto; overscroll-behavior:contain; }
+.em-viewer img { flex:none; margin:auto; max-width:100%; max-height:100%; cursor:zoom-in; touch-action:manipulation; }
+.em-viewer.expanded img { max-width:none; max-height:none; cursor:zoom-out; }
+.em-viewer p { max-height:18dvh; overflow:auto; overflow-wrap:anywhere; }
+.columns.no-projects { grid-template-columns:1fr; }
+#project .project + .project { margin-top:16px; }
+.drawer-social,footer .footer-links { flex-wrap:wrap; }
+.site-bar .brand img,.em-panel .brand img { object-fit:cover; }
+.site-bar .brand span { overflow-wrap:anywhere; min-width:0; max-width:100%; }

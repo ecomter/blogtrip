@@ -61,6 +61,16 @@
   foreach ( em_public_pages() as $slug => $item ) {
       $items[ $slug ] = [ $item['label'], $slug === 'friends' ? 'link' : 'person', $item['url'], is_page( $item['id'] ) ];
   }
+  $builtins = $items;
+  $items = [];
+  foreach ( em_rows( em_option( 'menu' ) ) as $index => [ $label, $key ] ) {
+      if ( isset( $builtins[$key] ) ) {
+          $items[$key] = $builtins[$key];
+          $items[$key][0] = $label;
+      } elseif ( em_http_url( $key ) ) {
+          $items['extra-' . $index] = [ $label, 'link', $key, false ];
+      }
+  }
   ?>
   <script>
     (() => {
@@ -84,8 +94,8 @@
   </script>
   <header class="site-bar" id="site-bar">
     <button class="rail-toggle" type="button" aria-controls="site-bar"><mdui-icon name="menu"></mdui-icon></button>
-    <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="ecomter 首页">
-      <img src="<?php echo esc_url( em_logo_url() ); ?>" width="40" height="40" alt=""><span>ecomter<small><?php echo esc_html( get_bloginfo( 'description' ) ?: 'Developer & Blogger' ); ?></small></span>
+    <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_html( em_option( 'name' ) ); ?> 首页">
+      <img src="<?php echo esc_url( em_logo_url() ); ?>" width="40" height="40" alt=""><span><?php echo esc_html( em_option( 'name' ) ); ?><small><?php echo esc_html( em_option( 'tagline' ) ?: get_bloginfo( 'description' ) ?: 'Developer & Blogger' ); ?></small></span>
     </a>
     <button id="em-find" type="button" title="搜索文章（/）" aria-label="搜索文章" aria-haspopup="dialog">
       <mdui-icon name="search" aria-hidden="true"></mdui-icon><span>搜索</span>
@@ -109,6 +119,8 @@
     $days = $first_date ? $first_date->setTime( 0, 0 )->diff( current_datetime()->setTime( 0, 0 ) )->days + 1 : 0;
     ?>
     <section class="rail-tile" aria-label="动态磁贴"
+      data-archive="<?php echo esc_url( $builtins['articles'][2] ); ?>"
+      data-quote="<?php echo esc_attr( em_option( 'quote' ) ); ?>"
       data-count="<?php echo (int) wp_count_posts()->publish; ?>" data-days="<?php echo (int) $days; ?>">
       <button type="button" class="tile-pause" aria-label="暂停轮换"><mdui-icon name="pause"></mdui-icon></button>
       <a class="tile-content"><small></small><b></b></a>

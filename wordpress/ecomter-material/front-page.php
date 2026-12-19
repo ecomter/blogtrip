@@ -12,11 +12,13 @@ get_header();
   <main>
     <section class="hero" id="about">
       <div>
-        <h1>你好，我是 <strong>ecomter</strong></h1>
-        <p>我写 Windows 和云计算的实践笔记，<br>也用 C# 和 UWP 做些顺手的小工具。</p>
+        <h1>你好，我是 <strong><?php echo esc_html( em_option( 'name' ) ); ?></strong></h1>
+        <p><?php echo nl2br( esc_html( em_option( 'bio' ) ) ); ?></p>
         <div class="actions">
           <mdui-button href="#posts" icon="menu_book">阅读文章</mdui-button>
-          <mdui-button variant="outlined" href="https://github.com/ecomter"><svg slot="icon" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.21.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.69.83.58A12 12 0 0 0 12 0"/></svg>GitHub</mdui-button>
+      <?php if ( em_option( 'github' ) ) : ?>
+          <mdui-button variant="outlined" href="<?php echo esc_url( em_option( 'github' ) ); ?>"><svg slot="icon" viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true"><path d="M12 0a12 12 0 0 0-3.8 23.38c.6.11.82-.26.82-.58v-2.23c-3.34.73-4.04-1.42-4.04-1.42-.55-1.38-1.33-1.75-1.33-1.75-1.09-.74.08-.73.08-.73 1.21.08 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.49 1 .11-.78.42-1.31.76-1.61-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.31c0 .32.22.69.83.58A12 12 0 0 0 12 0"/></svg>GitHub</mdui-button>
+      <?php endif; ?>
         </div>
       </div>
       <div class="art" aria-hidden="true">
@@ -44,7 +46,8 @@ get_header();
         </div>
       </mdui-card>
     </section>
-    <div class="columns">
+    <?php $projects = em_rows( em_option( 'projects' ) ); ?>
+    <div class="columns<?php if ( ! $projects ) echo ' no-projects'; ?>">
       <section id="posts">
         <div class="heading">
           <h2>最新文章</h2>
@@ -62,20 +65,24 @@ get_header();
         wp_reset_postdata();
         ?>
       </section>
+      <?php if ( $projects ) : ?>
       <aside>
         <section id="project">
-          <h2>我的项目</h2>
-          <mdui-card variant="filled" class="project">
-            <h3><mdui-icon name="widgets"></mdui-icon>eComBox</h3>
-            <p>一个 Windows 工具箱，集成日期倒计时、三角形计算器和连续翻译。</p>
-            <div class="actions">
-              <mdui-button href="https://apps.microsoft.com/detail/9pgd590pn8c3?wt.mc_id=studentamb_215484" icon="download">商店下载</mdui-button>
-              <mdui-button variant="text" href="https://github.com/ecomter/eComBox" end-icon="arrow_outward">源码</mdui-button>
-            </div>
-          </mdui-card>
+          <h2><?php echo esc_html( em_option( 'project_title' ) ); ?></h2>
+          <?php foreach ( $projects as $project ) :
+              [ $name, $intro, $label, $link, $source ] = array_pad( $project, 5, '' ); ?>
+            <mdui-card variant="filled" class="project">
+              <h3><mdui-icon name="widgets"></mdui-icon><?php echo esc_html( $name ); ?></h3>
+              <p><?php echo esc_html( $intro ); ?></p>
+              <div class="actions">
+                <?php if ( $link ) : ?><mdui-button href="<?php echo esc_url( $link ); ?>" icon="download"><?php echo esc_html( $label ?: '查看' ); ?></mdui-button><?php endif; ?>
+                <?php if ( $source ) : ?><mdui-button variant="text" href="<?php echo esc_url( $source ); ?>" end-icon="arrow_outward">源码</mdui-button><?php endif; ?>
+              </div>
+            </mdui-card>
+          <?php endforeach; ?>
         </section>
       </aside>
+      <?php endif; ?>
     </div>
   </main>
-
 <?php get_footer(); ?>

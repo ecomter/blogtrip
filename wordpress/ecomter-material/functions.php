@@ -1,5 +1,6 @@
 <?php
 defined( 'ABSPATH' ) || exit;
+require_once __DIR__ . '/console.php';
 require_once __DIR__ . '/feedback.php';
 if ( is_admin() ) require_once __DIR__ . '/admin.php';
 
@@ -154,6 +155,7 @@ add_filter( 'document_title_parts', function ( $parts ) {
         $parts['title'] = '全部文章 · ' . get_bloginfo( 'name' );
         unset( $parts['tagline'] );
     }
+    if ( em_landing_page() && em_option( 'title' ) ) return [ 'title'=>em_option( 'title' ) ];
     return $parts;
 } );
 
@@ -168,19 +170,19 @@ add_filter( 'wp_robots', static function ( $robots ) {
 add_action( 'wp_head', function () {
     if ( defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) ||
          defined( 'SEOPRESS_VERSION' ) || is_search() || is_404() || is_preview() ) return;
-    $image = get_site_icon_url( 512 );
+    $image = em_option( 'og' ) ?: get_site_icon_url( 512 );
     $site = get_bloginfo( 'name' );
     $page = max( 1, (int) get_query_var( 'paged' ) );
     $url = home_url( '/' );
     if ( em_landing_page() ) {
-        $description = '阅读 ecomter 的 Windows、Azure 与 UWP 开发笔记，了解 eComBox，使用浏览器本地哈希与加密工具。';
+        $description = em_option( 'description' ) ?: em_option( 'bio' );
         $schema = [
             '@type' => 'ProfilePage',
-            'mainEntity' => [ '@type' => 'Person', 'name' => 'ecomter', 'sameAs' => [ 'https://github.com/ecomter' ] ],
+            'mainEntity' => [ '@type' => 'Person', 'name' => em_option( 'name' ), 'sameAs' => array_values( array_filter( [ em_option( 'github' ) ] ) ) ],
         ];
     } elseif ( em_tools_view() ) {
         $url = em_tools_url( em_tools_view() );
-        $description = em_tools_view() === 'hash' ? '在浏览器本地计算文本哈希，使用 SM4 加密或解密文本。' : '浏览 ecomter 的在线工具，快速打开哈希与加密工具。';
+        $description = em_tools_view() === 'hash' ? '在浏览器本地计算文本哈希，使用 SM4 加密或解密文本。' : '浏览 ' . em_option( 'name' ) . ' 的在线工具，快速打开哈希与加密工具。';
     } elseif ( is_singular() ) {
         $post = get_queried_object();
         if ( post_password_required( $post ) || ! is_post_publicly_viewable( $post ) ) return;
@@ -233,26 +235,36 @@ add_action( 'wp_enqueue_scripts', function () {
         $deps = [ $handle ];
     }
     // Apply MDUI before the body paints. Keep the rest of the UI deferred.
+    $defaults = [ 'preview'=>is_customize_preview() ];
+    foreach ( [ 'color','motion','font','tiles','seconds' ] as $key ) $defaults[$key] = em_option( $key );
+    wp_add_inline_script( 'em-site-config', 'window.emDefaults=' . wp_json_encode( $defaults, JSON_HEX_TAG ) . ';' );
     wp_add_inline_script( 'em-site-config', <<<'JS'
 (() => {
+    const defaults = window.emDefaults;
     const colors = window.SiteThemeColors;
+    if (defaults.color && !colors.includes(defaults.color)) colors.unshift(defaults.color);
+    const read = key => {
+        try { if (!defaults.preview) return localStorage.getItem(key); } catch {}
+    };
+    const root = document.documentElement;
+    root.classList.toggle('rail-wide',read('em-rail') === 'wide');
+    const motion = read('em-motion') || defaults.motion;
+    if (['light','off'].includes(motion)) root.dataset.motion = motion;
+    const font = read('em-font') || defaults.font;
+    const size = read('em-size');
+    if (['serif','system'].includes(font)) root.dataset.font = font;
+    if (['16px','18px','20px','22px'].includes(size)) root.style.setProperty('--em-size',size);
     let color, mode;
-    try {
-        document.documentElement.classList.toggle('rail-wide',localStorage.getItem('em-rail') === 'wide');
-        const motion = localStorage.getItem('em-motion');
-        if (['light','off'].includes(motion)) document.documentElement.dataset.motion = motion;
-        const font = localStorage.getItem('em-font');
-        const size = localStorage.getItem('em-size');
-        if (['serif','system'].includes(font)) document.documentElement.dataset.font = font;
-        if (['16px','18px','20px','22px'].includes(size)) document.documentElement.style.setProperty('--em-size',size);
-    } catch {}
     try { color = sessionStorage.getItem('last-theme-color'); } catch {}
     try { mode = localStorage.getItem('theme'); } catch {}
     // Keep the palette while reading. Start a fresh one on entry or reload.
     const navigation = performance.getEntriesByType('navigation')[0]?.type;
     const internal = document.referrer.startsWith(location.origin + '/');
     const keep = navigation === 'back_forward' || (navigation !== 'reload' && internal);
-    if (!keep || !colors.includes(color)) {
+    const chosen = read('em-color');
+    if (colors.includes(chosen)) color = chosen;
+    else if (defaults.color) color = defaults.color;
+    else if (!keep || !colors.includes(color)) {
         const choices = colors.filter(candidate => candidate !== color);
         color = choices[Math.floor(Math.random() * choices.length)] || colors[0];
     }
@@ -266,7 +278,7 @@ JS
 } );
 
 function em_logo_url() {
-    return get_site_icon_url( 128 ) ?: get_theme_file_uri( '/assets/mark.svg' );
+    return em_option( 'avatar' ) ?: get_site_icon_url( 128 ) ?: get_theme_file_uri( '/assets/mark.svg' );
 }
 
 add_action( 'wp_enqueue_scripts', function () {
