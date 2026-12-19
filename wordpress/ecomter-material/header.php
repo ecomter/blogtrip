@@ -111,7 +111,6 @@
     <div class="rail-private">
       <div class="rail-group">个人</div>
       <button type="button" data-library="saved" aria-haspopup="dialog"><mdui-icon name="bookmark--outlined"></mdui-icon>收藏夹</button>
-      <button type="button" data-library="recent" aria-haspopup="dialog"><mdui-icon name="history"></mdui-icon>阅读历史</button>
     </div>
     <?php
     $first_posts = get_posts( [ 'numberposts' => 1, 'orderby' => 'date', 'order' => 'ASC', 'post_status' => 'publish' ] );
@@ -125,7 +124,6 @@
       <button type="button" class="tile-pause" aria-label="暂停轮换"><mdui-icon name="pause"></mdui-icon></button>
       <a class="tile-content"><small></small><b></b></a>
       <div class="tile-pages"></div>
-      <button type="button" class="tile-next" aria-label="下一张磁贴"><mdui-icon name="chevron_right"></mdui-icon></button>
     </section>
     <div class="bar-settings">
       <button type="button" id="palette" aria-haspopup="dialog" aria-controls="colors" aria-expanded="false" title="个性化" aria-label="个性化"><mdui-icon name="palette--outlined"></mdui-icon></button>
@@ -134,6 +132,11 @@
   <dialog class="em-find-dialog" aria-label="搜索文章">
     <div class="panel-title"><strong>搜索文章</strong><button type="button" aria-label="关闭搜索"><mdui-icon name="close"></mdui-icon></button></div>
     <?php get_search_form(); ?>
+    <div class="em-search-start">
+      <mdui-icon name="manage_search" aria-hidden="true"></mdui-icon>
+      <p>输入关键词查找文章</p>
+      <a href="<?php echo esc_url( $builtins['articles'][2] ); ?>">浏览全部文章 →</a>
+    </div>
     <div class="em-found" role="status"></div>
   </dialog>
   <dialog id="colors" aria-labelledby="pref-title">
@@ -160,7 +163,7 @@
         <small class="motion-note">系统已开启减少动态效果</small>
       </div>
       <p class="pref-sample">阅读，让想法慢慢成形。</p>
-      <label class="em-loader-choice"><span>侧栏动态磁贴<small>在桌面侧栏和手机抽屉中显示</small></span><mdui-switch id="em-tiles" aria-label="侧栏动态磁贴"></mdui-switch></label>
+      <label class="em-loader-choice"><span>侧栏动态磁贴<small>仅在侧栏或手机抽屉展开时显示</small></span><mdui-switch id="em-tiles" aria-label="侧栏动态磁贴"></mdui-switch></label>
       <label class="em-loader-choice"><span>Logo 加载动画<small>关闭后使用顶部进度条</small></span><mdui-switch id="em-spinner" aria-label="Logo 加载动画"></mdui-switch></label>
     </div>
   </dialog>

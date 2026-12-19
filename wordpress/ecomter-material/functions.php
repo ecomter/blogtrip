@@ -284,10 +284,24 @@ function em_logo_url() {
 add_action( 'wp_enqueue_scripts', function () {
     $version = wp_get_theme()->get( 'Version' );
     $defer = [ 'strategy' => 'defer' ];
-    wp_enqueue_script( 'em-reader', get_theme_file_uri( 'reader.js' ), [ 'em-app' ], $version, $defer );
-    wp_enqueue_script( 'em-navigation', get_theme_file_uri( 'navigation.js' ), [ 'em-reader' ], $version, $defer );
+    if ( is_singular() ) wp_enqueue_script( 'em-reader', get_theme_file_uri( 'reader.js' ), [ 'em-app' ], $version, $defer );
+    wp_enqueue_script( 'em-navigation', get_theme_file_uri( 'navigation.js' ), [ is_singular() ? 'em-reader' : 'em-app' ], $version, $defer );
 } );
 
 add_action( 'enqueue_block_assets', static function () {
     wp_enqueue_style( 'em-article-blocks', get_theme_file_uri( 'article-blocks.css' ), [], wp_get_theme()->get( 'Version' ) );
 } );
+
+// Leave the lead image and explicit fetch priorities to WordPress.
+add_filter( 'the_content', static function ( $html ) {
+    if ( is_admin() || ! is_singular() || ! in_the_loop() || ! str_contains( $html, '<img' ) ) return $html;
+    $tags = new WP_HTML_Tag_Processor( $html );
+    $lead = true;
+    while ( $tags->next_tag( 'img' ) ) {
+        if ( ! $lead && null === $tags->get_attribute( 'loading' ) && 'high' !== $tags->get_attribute( 'fetchpriority' ) ) {
+            $tags->set_attribute( 'loading', 'lazy' );
+        }
+        $lead = false;
+    }
+    return $tags->get_updated_html();
+}, 20 );

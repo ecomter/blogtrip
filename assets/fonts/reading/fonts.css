@@ -346,7 +346,14 @@
     unicode-range: U+FFB9-FFBF,U+FFC2-FFC8,U+FFCA-FFD0,U+FFD2-FFD8,U+FFDA-FFDD,U+FFE0-FFE5,U+FFE5-FFE7,U+FFE8-FFEF;
     }
 
+/* Theme UI subset of Adobe Source Han Sans CN VF. See SourceHanSans-LICENSE.txt. */
+@font-face {
+  font-family: 'Blogtrip UI';
+  font-weight: 250 900;
+  font-display: swap;
+  src: url('./blogtrip-ui.woff2') format('woff2');
+}
 :root {
-  --em-sans: "Roboto Variable", "Source Han Sans SC VF", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --em-sans: "Roboto Variable", "Blogtrip UI", "Source Han Sans SC VF", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --em-mono: "JetBrains Mono Variable", Consolas, "Source Han Sans SC VF", monospace;
 }

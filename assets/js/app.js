@@ -1,3 +1,4 @@
+let lastQuote;
 function mountSiteContent() {
   const APP_CONFIG = window.SiteConfig;
   const { showSnackbar } = window.SiteUI;
@@ -8,7 +9,7 @@ function mountSiteContent() {
   const loading = document.getElementById("quote-loading");
   const copy = document.getElementById("btn-copy-quote");
 
-  async function fetchQuote() {
+  async function fetchQuote(reuse=false) {
     loading.hidden = false;
     quoteText.textContent = "";
     author.hidden = true;
@@ -17,13 +18,17 @@ function mountSiteContent() {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), APP_CONFIG.quoteTimeoutMs);
     try {
-      const response = await fetch(APP_CONFIG.quoteApi, {
-        signal: controller.signal,
-        cache: "no-store"
-      });
-      if (!response.ok) throw new Error();
-      const data = await response.json();
-      if (typeof data.hitokoto !== "string" || !data.hitokoto.trim()) throw new Error();
+      let data = reuse && lastQuote?.until > Date.now() ? lastQuote.data : null;
+      if (!data) {
+        const response = await fetch(APP_CONFIG.quoteApi, {
+          signal: controller.signal,
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error();
+        data = await response.json();
+        if (typeof data.hitokoto !== "string" || !data.hitokoto.trim()) throw new Error();
+        lastQuote = {data, until: Date.now()+60000};
+      }
       quoteText.textContent = data.hitokoto.trim();
       author.textContent = (data.from_who || "") + (data.from ? "《" + data.from + "》" : "");
       author.hidden = !author.textContent;
@@ -40,7 +45,7 @@ function mountSiteContent() {
   }
 
   if (refresh && copy) {
-    refresh.onclick = fetchQuote;
+    refresh.onclick = () => fetchQuote();
     copy.onclick = async () => {
       try {
         const source = author.hidden ? "" : " — " + author.textContent;
@@ -53,7 +58,7 @@ function mountSiteContent() {
 
     // Give the homepage a paint after its startup indicator is removed.
     const startQuote = () => {
-      requestAnimationFrame(() => requestAnimationFrame(fetchQuote));
+      requestAnimationFrame(() => requestAnimationFrame(()=>{ if (refresh.isConnected) fetchQuote(true); }));
     };
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", startQuote, {once:true});
     else startQuote();

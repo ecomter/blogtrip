@@ -1,4 +1,4 @@
-# Blogtrip · ecomter Material 0.8.3
+# Blogtrip · ecomter Material 0.8.8
 
 个人站点部署笔记。WordPress 主题在 `wordpress/ecomter-material/`，与根目录的静态首页共用 `assets/`、`lib/` 和 MDUI。线上只更新主题目录，保留 WordPress 根目录的 `index.php`、配置和上传文件。
 
@@ -63,5 +63,11 @@ cd blogtrip
 
 - 清理页面缓存和 CDN 缓存，用无痕窗口打开首页、文章列表、文章详情和 `/?em_tools=list`。如果这些地址返回相同内容，检查缓存是否忽略了查询参数。
 - 访问 `/?em_tools=hash`，检查嵌入工具和独立页返回链接。遇到空白或图标缺失，先在浏览器网络面板查 `tools.html`、`mdui/`、`assets/` 是否返回 404。
-- 手机打开抽屉，切换磁贴和深浅色，展开文章底部的分享摘要图。桌面收起再展开侧栏，刷新确认状态保留。收藏和最近 30 篇阅读记录只保存在当前浏览器。
+- 手机打开抽屉，切换磁贴和深浅色，展开文章底部的分享摘要图。桌面收起再展开侧栏，刷新确认状态保留。收藏只保存在当前浏览器。
 - 需要回滚时，先切到备用主题，把当前 `ecomter-material` 目录移到站点外，再将备份目录完整复制回 `wp-content/themes/ecomter-material`。重新启用并清缓存。主题目录备份不包含数据库和媒体库。
+
+## 0.8.6 加载策略
+
+- 公开文章在鼠标悬停或键盘聚焦后预取。匿名页面在内存中最多缓存 4 篇、最长 30 秒。登录状态、自定义预览、受密码保护的文章和禁止缓存的响应不会进入该缓存。
+- 首页只加载导航逻辑，文章阅读脚本按需加载。正文首图由 WordPress 决定优先级，后续未设置加载策略的图片使用原生懒加载。
+- 部署时保留 `assets/fonts/reading/blogtrip-ui.woff2` 及原字体分片。子集已随仓库提供。需要重新生成时，安装 Python 的 `fonttools` 和 `brotli`，从 [Adobe 官方仓库](https://github.com/adobe-fonts/source-han-sans/tree/release/Variable/TTF/Subset) 下载 `SourceHanSansCN-VF.ttf`，执行 `python scripts/subset-ui.py /path/to/SourceHanSansCN-VF.ttf`。字体授权见同目录的 `SourceHanSans-LICENSE.txt`。

@@ -1,5 +1,5 @@
 <?php get_header(); ?>
-<main class="reading">
+<main class="reading"<?php if ( ! is_user_logged_in() && ! is_preview() && is_singular( 'post' ) && ! get_queried_object()->post_password && 'publish' === get_post_status() ) echo ' data-public-article'; ?>>
   <?php while ( have_posts() ) : the_post(); ?>
     <article <?php post_class(); ?>>
       <?php if ( is_singular( 'post' ) ) : ?>

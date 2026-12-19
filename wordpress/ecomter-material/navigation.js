@@ -3,15 +3,24 @@ const themeBase = new URL('.', navigationScript);
 const shareModule = new URL('share.js',themeBase);
 shareModule.search = navigationScript.search;
 let syntax;
-function loadSyntax() {
-  const load = file => new Promise((resolve,reject) => {
+function loadScript(file) {
+  return new Promise((resolve,reject) => {
     const script = document.createElement('script');
-    script.src = new URL(file, themeBase);
+    const url = new URL(file,themeBase);
+    url.search = navigationScript.search;
+    script.src = url;
     script.onload = resolve;
     script.onerror = reject;
     document.head.append(script);
   });
-  return syntax ||= load('highlight.min.js').then(() => load('powershell.min.js')).catch(err => {
+}
+let reader;
+function loadReader() {
+  if (window.mountReader) return Promise.resolve();
+  return reader ||= loadScript('reader.js').catch(err=>{reader=null; throw err;});
+}
+function loadSyntax() {
+  return syntax ||= loadScript('highlight.min.js').then(() => loadScript('powershell.min.js')).catch(err => {
     syntax = null;
     throw err;
   });
@@ -67,7 +76,7 @@ function loadSyntax() {
     // both contain fixed progress indicators and sticky navigation.
     const targets = main.querySelectorAll(
       '.hero > div,section[data-nosnippet],.heading,.posts > a,.project,.page-intro,'+
-      '.search-form,.tool-card,.tool-stage,.story-topics,.story-head h1,.story-head .meta,'+
+      '.em-lost,.em-empty,.search-form,.tool-card,.tool-stage,.story-topics,.story-head h1,.story-head .meta,'+
       '.entry-content,.story-toc,.post-feedback,.post-navigation,.section-link'
     );
     const visible = [];
@@ -77,16 +86,17 @@ function loadSyntax() {
       if (rect.height && rect.bottom > 0 && rect.top < innerHeight) visible.push(el);
       if (visible.length >= 10) break;
     }
-    const shift = direction * Math.min(72,innerWidth * .09);
+    const shift = direction * Math.min(88,innerWidth * .105);
     visible.forEach((el,i) => {
       const tile = el.matches('.posts > a,.tool-card,.art,.project,.page-intro,section[data-nosnippet]');
       const origin = direction > 0 ? 'left center' : 'right center';
-      const enter = tile
+      const headline = el.matches('.heading,.story-head h1,.page-intro');
+      const enter = headline ? 'translateX('+(shift*1.35)+'px)' : tile
         ? 'perspective(1100px) translateX('+shift+'px) rotateY('+(direction*28)+'deg) scale(.965)'
         : 'translateX('+(shift*.58)+'px)';
       play(el,[
         {opacity:0,transform:enter,transformOrigin:origin},
-        {opacity:1,offset:.65},
+        {opacity:1,offset:.72,transform:'translateX('+(-direction*3)+'px)'},
         {opacity:1,transform:'none',transformOrigin:origin}
       ],tile ? 385 : 300,Math.min(i*34,165)+(source ? 75 : 0));
     });
@@ -126,39 +136,24 @@ function loadSyntax() {
   function read(key) {
     try { return localStorage.getItem(key); } catch { return null; }
   }
-  function recent() {
-    try {
-      const data = JSON.parse(read('em-recent') || '[]');
-      return data.filter(row => Array.isArray(row) && typeof row[0] === 'string' &&
-        row[0].startsWith(location.origin+'/') && typeof row[1] === 'string');
-    } catch { return []; }
-  }
-  function recordReading() {
-    const share = document.querySelector('main .em-share');
-    if (!share || document.querySelector('main .post-password-form')) return;
-    const url = share.dataset.url;
-    const entries = recent().filter(row => row[0] !== url);
-    entries.unshift([url,heading.textContent]);
-    store('em-recent',JSON.stringify(entries.slice(0,30)));
-  }
-
-  const labels = ['最近阅读','已发布文章','写作天数','每日一言'];
+  // Remove only the obsolete reading log, leaving bookmarks intact.
+  try { localStorage.removeItem('em-recent'); } catch {}
+  const labels = ['已发布文章','写作天数','每日一言'];
   let page = 0, timer, quote = '';
   let paused = read('em-tile-pause') === '1';
   const archive = tile.dataset.archive;
   function renderTile(animate = false) {
-    const latest = recent()[0];
     const text = document.querySelector('#card-quote-text');
     if (text?.textContent && !document.querySelector('#btn-copy-quote')?.disabled) quote = text.textContent;
     const daily = ['温故而知新。','千里之行，始于足下。','学而时习之，不亦说乎。','不积跬步，无以至千里。'];
-    const values = [latest?.[1] || '去读一篇文章',tile.dataset.count+' 篇',tile.dataset.days+' 天',
+    const values = [tile.dataset.count+' 篇',tile.dataset.days+' 天',
       tile.dataset.quote || quote || daily[Math.floor(Date.now()/86400000)%daily.length]];
     tileBody.querySelector('small').textContent = labels[page];
     tileBody.querySelector('b').textContent = values[page];
     tileBody.title = values[page];
     tile.dataset.page = page;
-    if (page === 3) tileBody.removeAttribute('href');
-    else tileBody.href = page === 0 && latest ? latest[0] : archive;
+    if (page === 2) tileBody.removeAttribute('href');
+    else tileBody.href = archive;
     for (const [i,dot] of [...pages.children].entries()) dot.setAttribute('aria-pressed',String(i===page));
     if (animate && intensity()==='full') play(tileBody,[
       {opacity:0,transform:'perspective(440px) translateY(14px) rotateX(-38deg)'},
@@ -171,7 +166,7 @@ function loadSyntax() {
     pause.hidden = intensity()!=='full';
     pause.setAttribute('aria-label',paused ? '继续轮换' : '暂停轮换');
     pause.querySelector('mdui-icon').name = paused ? 'play_arrow' : 'pause';
-    if (!enabled || tile.hidden || document.hidden || (!desktop.matches && !(panel.open && panel.contains(tile))) ||
+    if (!enabled || tile.hidden || document.hidden || (desktop.matches ? !root.classList.contains('rail-wide') : !panel.open || !panel.contains(tile)) ||
         (matchMedia('(hover:hover)').matches && tile.matches(':hover')) || tile.querySelector(':focus-visible')) return;
     timer = setInterval(nextTile,Number(window.emDefaults.seconds)*1000);
   }
@@ -186,7 +181,6 @@ function loadSyntax() {
     dot.onclick = () => { page=i; renderTile(true); };
     pages.append(dot);
   }
-  tile.querySelector('.tile-next').onclick = nextTile;
   pause.onclick = () => {
     paused = !paused;
     store('em-tile-pause',paused ? '1':'0');
@@ -250,18 +244,41 @@ function loadSyntax() {
   heading.className = 'em-caption';
   menu.after(heading);
   const options = document.createElement('dialog');
-  options.className = 'em-panel sheet em-options';
+  options.className = 'em-panel em-options';
   options.setAttribute('aria-label','收藏夹');
   options.innerHTML = `
-    <div class="panel-title"><strong>收藏夹</strong><button aria-label="关闭"><mdui-icon name="close"></mdui-icon></button></div>
-    <div class="em-tools">
-      <button data-save><mdui-icon name="bookmark_border"></mdui-icon><span>收藏</span></button>
+    <div class="panel-title">
+      <button class="library-back" aria-label="返回导航"><mdui-icon name="arrow_back"></mdui-icon></button>
+      <strong>收藏夹</strong><small aria-live="polite"></small>
+      <button aria-label="关闭"><mdui-icon name="close"></mdui-icon></button>
     </div>
-    <details><summary>本机收藏</summary><div></div></details>`;
+    <div class="library-current">
+      <div><small>正在阅读</small><p></p></div>
+      <button data-save aria-pressed="false"><mdui-icon name="bookmark_border"></mdui-icon></button>
+    </div>
+    <div class="library-list"></div>
+    <div class="library-empty">
+      <mdui-icon name="bookmark_border" aria-hidden="true"></mdui-icon>
+      <strong>还没有收藏的文章</strong>
+      <p>打开文章的收藏夹，点书签即可收藏。</p>
+      <a>浏览全部文章 →</a>
+    </div>
+    <div class="library-foot">收藏仅保存在此浏览器中</div>`;
   document.body.append(options);
-
+  const currentRow = options.querySelector('.library-current');
   const saveButton = options.querySelector('[data-save]');
-  const list = options.querySelector('details div');
+  const list = options.querySelector('.library-list');
+  const empty = options.querySelector('.library-empty');
+  empty.querySelector('a').href = archive;
+  const railLibrary = bar.querySelector('[data-library]');
+  function alignLibrary() {
+    if (!options.open || !desktop.matches) return;
+    const rect = railLibrary.getBoundingClientRect();
+    const top = Math.max(12, Math.min(innerHeight-options.offsetHeight-12,rect.top-12));
+    options.style.setProperty('--library-top',top+'px');
+  }
+  new ResizeObserver(alignLibrary).observe(options);
+  window.addEventListener('resize',alignLibrary);
   const articleUrl = () => document.querySelector('main .em-share')?.dataset.url || location.href.split('#')[0];
   function saved() {
     try {
@@ -269,39 +286,32 @@ function loadSyntax() {
         .filter(([url]) => url.startsWith(location.origin + '/'));
     } catch { return []; }
   }
-  const clear = document.createElement('button');
-  clear.type = 'button';
-  clear.textContent = '清空阅读历史';
-  options.querySelector('.em-tools').append(clear);
-  clear.onclick = () => {
-    if (!confirm('清空此浏览器中的阅读历史？')) return;
-    if (!store('em-recent','[]')) return alert('浏览器无法清空历史');
-    renderSaved(true);
-    renderTile();
-  };
-  function library(historyMode = false) {
-    panel.close();
-    renderSaved(historyMode);
+  function library() {
+    options.classList.toggle('from-menu',panel.open);
+    renderSaved();
     options.showModal();
+    railLibrary.setAttribute("aria-expanded","true");
+    alignLibrary();
+    options.scrollTop = 0;
   }
-  function renderSaved(historyMode = false) {
-    const entries = historyMode ? recent() : saved().reverse();
-    const title = historyMode ? '阅读历史' : '收藏夹';
-    options.querySelector('strong').textContent = title;
-    options.setAttribute('aria-label',title);
-    options.querySelector('summary').textContent = historyMode ? '本机最近阅读' : '本机收藏';
-    options.querySelector('details').open = true;
-    clear.hidden = !historyMode || !entries.length;
-    saveButton.hidden = historyMode || !document.querySelector('main .em-share');
+  function renderSaved() {
+    const entries = saved().reverse();
+    options.querySelector('.panel-title small').textContent = entries.length+' 篇';
+    currentRow.hidden = !document.querySelector('main .em-share');
+    currentRow.querySelector('p').textContent = heading.textContent;
     const active = entries.some(([url]) => url === articleUrl());
     saveButton.setAttribute('aria-pressed',String(active));
-    saveButton.querySelector('span').textContent = active ? '取消收藏' : '收藏';
+    saveButton.title = active ? '取消收藏当前文章' : '收藏当前文章';
+    saveButton.setAttribute('aria-label',saveButton.title);
     saveButton.querySelector('mdui-icon').name = active ? 'bookmark' : 'bookmark_border';
-    list.textContent = entries.length ? '' : historyMode ? '还没有阅读记录' : '还没有收藏的文章';
+    empty.hidden = entries.length > 0 || !currentRow.hidden;
+    list.replaceChildren();
     for (const [url,title] of entries) {
+      if (!currentRow.hidden && url === articleUrl()) continue;
       const link = document.createElement('a');
       link.href = url;
-      link.textContent = title;
+      link.innerHTML = '<mdui-icon name="article--outlined" aria-hidden="true"></mdui-icon><div></div>';
+      link.lastElementChild.textContent = title;
       list.append(link);
     }
   }
@@ -316,12 +326,25 @@ function loadSyntax() {
 
   function onLibraryClick(e) {
     const target = e.target.closest('[data-library]');
-    if (target) library(target.dataset.library === 'recent');
+    if (target) library();
   }
   bar.addEventListener('click',onLibraryClick);
   panel.addEventListener('click',onLibraryClick);
   options.onclick = e => {
-    if (e.target === options || e.target.closest('.panel-title button,a')) options.close();
+    if (e.target.closest('.library-back')) return options.close();
+    const rect = options.getBoundingClientRect();
+    const outside = e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom;
+    if (e.target.closest('.panel-title button,a') || (e.target === options && outside)) {
+      options.close();
+      panel.close();
+    }
+  };
+  desktop.addEventListener('change',() => {
+    options.classList.remove('from-menu');
+  });
+  options.onclose = () => {
+    railLibrary.setAttribute('aria-expanded','false');
+    options.classList.remove('from-menu');
   };
   bar.addEventListener('focusin', () => bar.classList.remove('em-away'));
   let anchor = 0, home = false;
@@ -355,7 +378,7 @@ function loadSyntax() {
     schedule();
   });
   panel.onclick = e => {
-    if (e.target.closest('.rail-tile button,.tile-content:not([href])')) return;
+    if (e.target.closest('[data-library],.rail-tile button,.tile-content:not([href])')) return;
     if (e.target === panel || e.target.closest('button,a')) panel.close();
   };
   let scope;
@@ -363,8 +386,10 @@ function loadSyntax() {
     scope?.abort();
     scope = new AbortController();
     if (!first) mountSiteContent();
-    mountReader(scope.signal);
-    mountLikes(scope.signal);
+    if (window.mountReader) {
+      mountReader(scope.signal);
+      mountLikes(scope.signal);
+    }
     const bookmarks = document.querySelector('.em-bookmarks');
     if (bookmarks) bookmarks.onclick = () => library();
     const share = document.querySelector('.em-share');
@@ -378,7 +403,6 @@ function loadSyntax() {
     }
     home = !!document.querySelector('main .hero#about');
     heading.textContent = document.querySelector('main .story-head h1')?.textContent || '';
-    recordReading();
     renderTile();
     anchor = scrollY;
     bar.classList.remove('em-away');
@@ -407,11 +431,13 @@ function loadSyntax() {
   const finder = document.querySelector('.em-find-dialog');
   const field = finder.querySelector('input[type=search]');
   const found = finder.querySelector('.em-found');
-  let debounce, lookup;
+  let debounce, lookup, searchPage;
   function cancelSearch() {
+    searchPage = null;
     clearTimeout(debounce);
     lookup?.abort();
     found.replaceChildren();
+    found.removeAttribute('aria-busy');
   }
   const viewport = window.visualViewport;
   function fitSearch() {
@@ -431,6 +457,7 @@ function loadSyntax() {
     finder.classList.add('is-visible');
     field.focus();
     field.select();
+    if (field.value) field.dispatchEvent(new Event('input'));
   }
   document.querySelector('#em-find').onclick = showSearch;
   document.addEventListener('keydown', e => {
@@ -466,24 +493,39 @@ function loadSyntax() {
     if (!term || e.isComposing) return;
     debounce = setTimeout(async () => {
       const controller = lookup = new AbortController();
+      found.setAttribute('aria-busy','true');
       found.textContent = '搜索中…';
       const url = new URL(field.form.action);
       url.searchParams.set('s', term);
       try {
         const response = await fetch(url, {signal:controller.signal});
         if (!response.ok) throw Error();
-        const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+        const html = await response.text();
         if (controller.signal.aborted) return;
+        const doc = new DOMParser().parseFromString(html,'text/html');
+        if (anonymous && !response.redirected && !/no-store|private|no-cache|max-age=0/i.test(response.headers.get('cache-control') || '')) {
+          searchPage = {html,url:url.href,expires:Date.now()+10000};
+        }
         const hits = [...doc.querySelectorAll('main .posts > a')];
-        found.textContent = hits.length ? '' : '没有找到文章，试试其他关键词。';
+        found.replaceChildren();
+        if (!hits.length) {
+          found.innerHTML = '<div class="em-empty"><h2>没有匹配的文章</h2><p>试试更短的关键词，或检查拼写。</p></div>';
+        }
         for (const hit of hits.slice(0,5)) {
           const a = document.createElement('a');
           a.href = hit.href;
-          a.textContent = hit.querySelector('h3').textContent;
+          const info = document.createElement('div');
+          info.textContent = hit.querySelector('h3').textContent;
+          const meta = hit.querySelector('small');
+          if (meta) info.append(meta.cloneNode(true));
+          a.append(info);
           found.append(a);
+          if (intensity()==='full') play(a,[{opacity:0,transform:'translateX(26px)'},{opacity:1,transform:'none'}],245,found.children.length*24);
         }
       } catch {
         if (!controller.signal.aborted) found.textContent = '预览暂不可用，按回车查看搜索结果。';
+      } finally {
+        if (lookup===controller) found.removeAttribute('aria-busy');
       }
     }, 320);
   };
@@ -498,6 +540,59 @@ function loadSyntax() {
     document.querySelector('.em-pending-card')?.classList.remove('em-pending-card');
     window.emLoader.hide();
     document.querySelector('main').removeAttribute('aria-busy');
+  }
+  // Cache only marked anonymous public article responses, never parsed DOM or form state.
+  const pagesByUrl = new Map();
+  const inflight = new Map();
+  const anonymous = !document.body.classList.contains('logged-in') && !window.emDefaults.preview;
+  function readPage(url,signal,warm=false) {
+    const key = base(url);
+    if (!warm && searchPage?.url===key && searchPage.expires>Date.now()) return Promise.resolve(searchPage);
+    const saved = pagesByUrl.get(key);
+    if (saved && saved.expires>Date.now()) return Promise.resolve(saved);
+    pagesByUrl.delete(key);
+    if (inflight.has(key)) return inflight.get(key);
+    const task = fetch(key,{signal,headers:{Accept:'text/html'},priority:warm?'low':'auto'}).then(async response=>{
+      if ((!response.ok && response.status!==404) || !response.headers.get('content-type')?.includes('text/html') ||
+          new URL(response.url).origin!==location.origin) throw Error();
+      const html = await response.text();
+      const result = {html,redirected:response.redirected,url:response.url};
+      const policy = response.headers.get('cache-control') || '';
+      const maxAge = Number(policy.match(/max-age=(\d+)/i)?.[1] ?? 30);
+      if (anonymous && response.ok && !response.redirected && html.length<500000 &&
+          /<main [^>]*data-public-article[ >]/.test(html) && !/no-store|no-cache|private/i.test(policy) && maxAge>0) {
+        if (pagesByUrl.size>=4) pagesByUrl.delete(pagesByUrl.keys().next().value);
+        result.expires = Date.now()+Math.min(30,maxAge)*1000;
+        pagesByUrl.set(key,result);
+      }
+      return result;
+    });
+    if (warm) {
+      inflight.set(key,task);
+      task.catch(()=>{}).finally(()=>inflight.delete(key));
+    }
+    return task;
+  }
+  if (anonymous) {
+    let hover;
+    function anticipate(event) {
+      const link = event.target.closest?.('.posts > a[data-warm]');
+      const connection = navigator.connection;
+      if (!link || link.origin!==location.origin || connection?.saveData || /2g/.test(connection?.effectiveType)) return;
+      clearTimeout(hover);
+      hover = setTimeout(()=>{
+        if (pending || document.hidden || inflight.size || !link.isConnected ||
+            !(link.matches(':hover,:focus-visible') || event.type==='pointerdown')) return;
+        const controller = new AbortController();
+        const timeout = setTimeout(()=>controller.abort(),6000);
+        loadReader().catch(()=>{});
+        readPage(link.href,controller.signal,true).catch(()=>{}).finally(()=>clearTimeout(timeout));
+      },event.type==='pointerdown'?0:140);
+    }
+    document.addEventListener('pointerover',e=>{ if(e.pointerType==='mouse') anticipate(e); });
+    document.addEventListener('focusin',anticipate);
+    document.addEventListener('pointerdown',e=>{ if (e.button===0 && e.pointerType!=='touch') anticipate(e); });
+    window.addEventListener('pagehide',()=>pagesByUrl.clear());
   }
   async function visit(url, back = false, y, card = null, direction = 1) {
     pending?.abort();
@@ -515,13 +610,13 @@ function loadSyntax() {
     document.querySelector('main').setAttribute('aria-busy','true');
     window.emLoader.start();
     try {
-      const response = await fetch(url,{signal:request.signal,headers:{Accept:'text/html'}});
-      if (!response.ok || !response.headers.get('content-type')?.includes('text/html') ||
-          new URL(response.url).origin !== location.origin) throw Error();
-      const doc = new DOMParser().parseFromString(await response.text(),'text/html');
+      const response = await readPage(url,request.signal);
+      if (request.signal.aborted) throw Error();
+      const doc = new DOMParser().parseFromString(response.html,'text/html');
       const next = doc.querySelector('body > main');
       const nextNav = doc.querySelector('.site-bar nav');
       if (!next || !nextNav || next.querySelector('script') || !doc.querySelector('#em-navigation-js')) throw Error();
+      if (next.querySelector('.entry-content,.post-like')) await loadReader();
       if (pending !== request) return;
       if (response.redirected) url = response.url + new URL(url).hash;
       if (!back) {
@@ -605,7 +700,7 @@ function loadSyntax() {
     visit(url.href,false,undefined,card,returning ? -1 : 1);
   });
   document.addEventListener('submit', e => {
-    if (e.defaultPrevented || !e.target.matches('form.search-form') || e.target.method !== 'get') return;
+    if (window.emDefaults.preview || e.defaultPrevented || !e.target.matches('form.search-form') || e.target.method !== 'get') return;
     const url = new URL(e.target.action);
     if (url.origin !== location.origin) return;
     e.preventDefault();
