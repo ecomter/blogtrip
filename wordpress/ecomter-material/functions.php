@@ -1,6 +1,7 @@
 <?php
 defined( 'ABSPATH' ) || exit;
 require_once __DIR__ . '/console.php';
+require_once __DIR__ . '/discovery.php';
 require_once __DIR__ . '/feedback.php';
 if ( is_admin() ) require_once __DIR__ . '/admin.php';
 
@@ -22,16 +23,33 @@ function em_public_pages() {
 
 function em_friend_cards() {
     $links = get_bookmarks( [ 'hide_invisible' => true, 'orderby' => 'name' ] );
+    if ( ! $links ) return '<p>暂时还没有公开的友链。</p>';
+    $terms = wp_get_object_terms( wp_list_pluck( $links, 'link_id' ), 'link_category', [ 'fields' => 'all_with_object_id' ] );
+    $groups = $categories = [];
+    $styles = get_option( 'em_friend_styles', [] );
+    if ( ! is_wp_error( $terms ) ) {
+        foreach ( $terms as $term ) $categories[ $term->object_id ][] = $term->name;
+    }
+    foreach ( $links as $link ) {
+        foreach ( $categories[ $link->link_id ] ?? [ '其他站点' ] as $name ) $groups[ $name ][] = $link;
+    }
     ob_start();
-    ?>
+    foreach ( $groups as $name => $members ) : ?>
+    <section class="friend-group">
+    <h2><?php echo esc_html( $name ); ?> <small><?php echo count( $members ); ?></small></h2>
     <div class="friend-grid">
-      <?php foreach ( $links as $friend ) :
+      <?php foreach ( $members as $friend ) :
           $url = esc_url( $friend->link_url, [ 'https', 'http' ] );
           if ( ! $url ) continue;
           $image = esc_url( $friend->link_image, [ 'https' ] );
-          $description = $friend->link_description ?: wp_parse_url( $friend->link_url, PHP_URL_HOST );
+          $host = wp_parse_url( $friend->link_url, PHP_URL_HOST );
+          $description = $friend->link_description ?: $host;
+          $style = $styles[ $friend->link_id ] ?? [];
+          $shape = absint( $style['shape'] ?? 0 );
+          $hue = absint( crc32( (string) $host ) ) % 360;
+          $color = sanitize_hex_color( $style['color'] ?? '' ) ?: "hsl($hue,62%,56%)";
       ?>
-        <a class="friend-card" href="<?php echo $url; ?>" target="_blank" rel="noopener noreferrer">
+        <a class="friend-card shape-<?php echo $shape; ?>" style="--friend-color:<?php echo esc_attr( $color ); ?>" href="<?php echo $url; ?>" target="_blank" rel="noopener noreferrer">
           <span class="friend-avatar" aria-hidden="true">
             <?php echo esc_html( mb_substr( $friend->link_name, 0, 1 ) ); ?>
             <?php if ( $image ) : ?>
@@ -42,9 +60,9 @@ function em_friend_cards() {
           <mdui-icon name="arrow_outward" aria-hidden="true"></mdui-icon>
         </a>
       <?php endforeach; ?>
-      <?php if ( ! $links ) : ?><p>暂时还没有公开的友链。</p><?php endif; ?>
     </div>
-    <?php
+    </section>
+    <?php endforeach;
     return ob_get_clean();
 }
 
@@ -121,7 +139,9 @@ add_action( 'after_setup_theme', function () {
 
 add_filter( 'query_vars', function ( $vars ) {
     $vars[] = 'em_archive';
+    $vars[] = 'em_latest';
     $vars[] = 'em_tools';
+    $vars[] = 'em_project';
     return $vars;
 } );
 
@@ -134,9 +154,49 @@ add_action( 'pre_get_posts', static function ( $query ) {
     }
 } );
 
+// Tool content stays with the site. Only expose entries from its local catalog.
+function em_tools_catalog() {
+    static $catalog;
+    if ( isset( $catalog ) ) return $catalog;
+    $catalog = [
+        'hash' => [
+            'title' => '哈希与加密', 'icon' => 'fingerprint',
+            'description' => '计算 SHA-256、MD5 和 SM3 摘要，或使用 SM4 加密和解密文本。',
+            'seo_title' => '在线哈希计算与 SM4 加解密｜SHA-256、MD5、SM3',
+            'summary' => '在浏览器本地计算文本的 SHA-256、MD5 或 SM3 摘要，或使用 SM4 对文本加密和解密。支持复制十六进制结果。',
+            'guide' => [
+                '计算摘要和加密文本有什么区别？',
+                '要比较两段文本是否一致，选择「哈希」，指定同一种算法后分别计算摘要。原文中的空格和换行也会参与计算。',
+                '需要还原原文时选择 SM4。解密时输入十六进制密文并使用与加密时相同的密钥。摘要不能用 SM4 解密。',
+            ],
+            'url' => get_theme_file_uri( '/tools.html' ),
+            'panel' => get_theme_file_uri( '/tools.html' ) . '#panel',
+        ],
+    ];
+    $path = ABSPATH . 'utilities/catalog.json';
+    if ( ! is_readable( $path ) || ! is_readable( ABSPATH . 'utilities/index.html' ) ) return $catalog;
+    $items = wp_json_file_decode( $path, [ 'associative' => true ] );
+    foreach ( (array) $items as $item ) {
+        $id = sanitize_key( $item['id'] ?? '' );
+        if ( ! $id || 'list' === $id || isset( $catalog[ $id ] ) || empty( $item['title'] ) ) continue;
+        $base = site_url( '/utilities/index.html' );
+        $catalog[ $id ] = [
+            'title' => $item['title'], 'icon' => $item['icon'] ?? 'build',
+            'description' => $item['description'] ?? '',
+            'summary' => $item['summary'] ?? $item['description'] ?? $item['title'],
+            'seo_title' => $item['seo_title'] ?? $item['title'],
+            'guide' => $item['guide'] ?? [],
+            'url' => $base . '?from=wp#' . $id,
+            'panel' => $base . '?panel=1#' . $id,
+        ];
+    }
+    return $catalog;
+}
+
 function em_tools_view() {
     $view = get_query_var( 'em_tools' );
-    return is_front_page() && in_array( $view, [ 'list', 'hash' ], true ) ? $view : '';
+    if ( ! is_front_page() || ! is_string( $view ) || ! $view ) return '';
+    return 'list' === $view || isset( em_tools_catalog()[ $view ] ) ? $view : '';
 }
 
 function em_tools_url( $view = 'list' ) {
@@ -144,16 +204,38 @@ function em_tools_url( $view = 'list' ) {
 }
 
 function em_landing_page() {
-    return is_front_page() && ! is_paged() && ! get_query_var( 'em_archive' ) && ! em_tools_view();
+    return is_front_page() && ! is_paged() && ! get_query_var( 'em_archive' ) && ! em_tools_view() && ! em_project_view();
 }
 
+// Date archives can use either ?m=YYYYMM or year/monthnum rewrite variables.
+function em_archive_period() {
+    $period = (string) get_query_var( 'm' );
+    return [
+        (int) ( get_query_var( 'year' ) ?: substr( $period, 0, 4 ) ),
+        (int) ( get_query_var( 'monthnum' ) ?: substr( $period, 4, 2 ) ),
+    ];
+}
+
+function em_archive_title( $title ) {
+    if ( ! is_date() || is_search() ) return $title;
+    [ $year, $month ] = em_archive_period();
+    if ( ! $year ) return $title;
+    $label = $year . ' 年';
+    if ( $month ) $label .= ' ' . $month . ' 月';
+    if ( is_day() ) $label .= ' ' . (int) ( get_query_var( 'day' ) ?: substr( (string) get_query_var( 'm' ), 6, 2 ) ) . ' 日';
+    return $label;
+}
+add_filter( 'get_the_archive_title', 'em_archive_title' );
+
 add_filter( 'document_title_parts', function ( $parts ) {
+    if ( em_project_view() ) return [ 'title' => em_project_info()['seo_title'], 'site' => get_bloginfo( 'name' ) ];
+    if ( is_date() ) $parts['title'] = em_archive_title( $parts['title'] ?? '' );
     if ( em_tools_view() ) {
-        $parts['title'] = ( em_tools_view() === 'hash' ? '哈希与加密' : '工具' ) . ' · ' . get_bloginfo( 'name' );
-        unset( $parts['tagline'] );
+        $parts['title'] = ( em_tools_catalog()[ em_tools_view() ]['seo_title'] ?? '在线工具箱' ) . ' · ' . get_bloginfo( 'name' );
+        unset( $parts['tagline'], $parts['site'] );
     } elseif ( is_front_page() && get_query_var( 'em_archive' ) ) {
         $parts['title'] = '全部文章 · ' . get_bloginfo( 'name' );
-        unset( $parts['tagline'] );
+        unset( $parts['tagline'], $parts['site'] );
     }
     if ( em_landing_page() && em_option( 'title' ) ) return [ 'title'=>em_option( 'title' ) ];
     return $parts;
@@ -178,11 +260,19 @@ add_action( 'wp_head', function () {
         $description = em_option( 'description' ) ?: em_option( 'bio' );
         $schema = [
             '@type' => 'ProfilePage',
+            'isPartOf' => [ '@type' => 'WebSite', '@id' => $url . '#website', 'url' => $url, 'name' => $site ],
             'mainEntity' => [ '@type' => 'Person', 'name' => em_option( 'name' ), 'sameAs' => array_values( array_filter( [ em_option( 'github' ) ] ) ) ],
         ];
+    } elseif ( em_project_view() ) {
+        $project = em_project_info();
+        $url = $project['url'];
+        $description = $project['summary'];
+        $schema = em_project_schema( $project );
     } elseif ( em_tools_view() ) {
         $url = em_tools_url( em_tools_view() );
-        $description = em_tools_view() === 'hash' ? '在浏览器本地计算文本哈希，使用 SM4 加密或解密文本。' : '浏览 ' . em_option( 'name' ) . ' 的在线工具，快速打开哈希与加密工具。';
+        $catalog = em_tools_catalog();
+        $description = $catalog[ em_tools_view() ]['summary'] ?? '在线工具箱提供' . implode( '、', array_column( $catalog, 'title' ) ) . '。打开即可使用，输入内容在浏览器本地处理。';
+        $schema = em_tools_schema( em_tools_view(), $url, $description, $site );
     } elseif ( is_singular() ) {
         $post = get_queried_object();
         if ( post_password_required( $post ) || ! is_post_publicly_viewable( $post ) ) return;
@@ -207,14 +297,18 @@ add_action( 'wp_head', function () {
         $description = sprintf( '%s · %s，按发布时间浏览 Windows、云计算与开发笔记。', $site, $label );
         if ( $page > 1 ) $description .= '第 ' . $page . ' 页。';
     } else return;
-    if ( ! is_singular() ) printf( '<link rel="canonical" href="%s">', esc_url( $url ) );
+    if ( ! is_singular() || em_tools_view() || em_project_view() ) printf( '<link rel="canonical" href="%s">', esc_url( $url ) );
     if ( isset( $schema ) ) {
-        $schema = [ '@context' => 'https://schema.org' ] + $schema + [ 'url' => $url, 'description' => $description ];
+        $schema = [ '@context' => 'https://schema.org' ] + $schema;
+        if ( ! isset( $schema['@graph'] ) ) $schema += [ 'url' => $url, 'description' => $description ];
         echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG ) . '</script>';
     }
     printf( '<meta property="og:url" content="%s"><meta property="og:site_name" content="%s"><meta name="twitter:card" content="%s">',
         esc_url( $url ), esc_attr( $site ), is_singular() && has_post_thumbnail() ? 'summary_large_image' : 'summary' );
-    if ( $image ) printf( '<meta property="og:image" content="%s">', esc_url( $image ) );
+    if ( $image ) printf( '<meta property="og:image" content="%1$s"><meta name="twitter:image" content="%1$s">', esc_url( $image ) );
+    printf( '<meta name="twitter:title" content="%s"><meta name="twitter:description" content="%s">',
+        esc_attr( wp_get_document_title() ), esc_attr( $description ) );
+    if ( em_tools_view() || em_project_view() ) echo '<meta property="og:locale" content="zh_CN">';
     printf( '<meta name="description" content="%s"><meta property="og:title" content="%s"><meta property="og:description" content="%s"><meta property="og:type" content="%s">',
         esc_attr( $description ), esc_attr( wp_get_document_title() ), esc_attr( $description ), is_single() ? 'article' : 'website' );
 } );
@@ -269,7 +363,8 @@ add_action( 'wp_enqueue_scripts', function () {
         color = choices[Math.floor(Math.random() * choices.length)] || colors[0];
     }
     try { sessionStorage.setItem('last-theme-color', color); } catch {}
-    if (['light', 'dark'].includes(mode)) mdui.setTheme(mode);
+    root.toggleAttribute('data-oled', mode === 'oled');
+    if (['light', 'dark', 'oled'].includes(mode)) mdui.setTheme(mode === 'oled' ? 'dark' : mode);
     mdui.setColorScheme(color);
     window.initialSiteColor = color;
 })();

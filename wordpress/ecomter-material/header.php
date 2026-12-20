@@ -55,7 +55,7 @@
   $landing = em_landing_page();
   $items = [
       'center' => [ '首页', 'home', home_url( '/' ), $landing ],
-      'articles' => [ '文章', 'article', add_query_arg( 'em_archive', '1', home_url( '/' ) ), ! $landing && ! em_tools_view() && ( is_home() || is_archive() || is_search() || is_singular( 'post' ) || get_query_var( 'em_archive' ) ) ],
+      'articles' => [ '文章', 'article', add_query_arg( 'em_archive', '1', home_url( '/' ) ), ! $landing && ! em_tools_view() && ! em_project_view() && ( is_home() || is_archive() || is_search() || is_singular( 'post' ) || get_query_var( 'em_archive' ) ) ],
       'tools' => [ '工具', 'build', em_tools_url(), (bool) em_tools_view() ],
   ];
   foreach ( em_public_pages() as $slug => $item ) {
@@ -93,11 +93,11 @@
     })();
   </script>
   <header class="site-bar" id="site-bar">
-    <button class="rail-toggle" type="button" aria-controls="site-bar"><mdui-icon name="menu"></mdui-icon></button>
+    <button class="rail-toggle" type="button" aria-controls="site-bar"><span aria-hidden="true"></span></button>
     <a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_html( em_option( 'name' ) ); ?> 首页">
       <img src="<?php echo esc_url( em_logo_url() ); ?>" width="40" height="40" alt=""><span><?php echo esc_html( em_option( 'name' ) ); ?><small><?php echo esc_html( em_option( 'tagline' ) ?: get_bloginfo( 'description' ) ?: 'Developer & Blogger' ); ?></small></span>
     </a>
-    <button id="em-find" type="button" title="搜索文章（/）" aria-label="搜索文章" aria-haspopup="dialog">
+    <button id="em-find" type="button" title="站内搜索（/）" aria-label="站内搜索" aria-haspopup="dialog">
       <mdui-icon name="search" aria-hidden="true"></mdui-icon><span>搜索</span>
     </button>
     <div class="rail-group">探索</div>
@@ -129,12 +129,12 @@
       <button type="button" id="palette" aria-haspopup="dialog" aria-controls="colors" aria-expanded="false" title="个性化" aria-label="个性化"><mdui-icon name="palette--outlined"></mdui-icon></button>
     </div>
   </header>
-  <dialog class="em-find-dialog" aria-label="搜索文章">
-    <div class="panel-title"><strong>搜索文章</strong><button type="button" aria-label="关闭搜索"><mdui-icon name="close"></mdui-icon></button></div>
+  <dialog class="em-find-dialog" aria-label="站内搜索">
+    <div class="panel-title"><strong>站内搜索</strong><button type="button" aria-label="关闭搜索"><mdui-icon name="close"></mdui-icon></button></div>
     <?php get_search_form(); ?>
     <div class="em-search-start">
       <mdui-icon name="manage_search" aria-hidden="true"></mdui-icon>
-      <p>输入关键词查找文章</p>
+      <p>输入关键词查找文章、工具或项目</p>
       <a href="<?php echo esc_url( $builtins['articles'][2] ); ?>">浏览全部文章 →</a>
     </div>
     <div class="em-found" role="status"></div>

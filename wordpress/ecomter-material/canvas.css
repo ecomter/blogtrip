@@ -1,7 +1,16 @@
-body { font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif; font-size:18px; line-height:1.88; }
-.wp-block:not(.alignwide):not(.alignfull) { max-width:760px; }
-.editor-post-title { font-size:clamp(30px,4vw,42px); line-height:1.3; letter-spacing:-.025em; }
-h2,h3,h4 { line-height:1.45; margin-top:1.6em; }
-.wp-block-code { background:#202331; color:#eef1ff; padding:20px; border:0; border-radius:18px; font:15px/1.7 monospace; }
+body {
+  font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:18px; line-height:1.85; line-break:strict; color:#1c1f24;
+}
+.wp-block:not(.alignwide):not(.alignfull) { max-width:740px; }
+.editor-post-title { font-size:clamp(26px,3vw,36px); font-weight:600; line-height:1.4; text-wrap:balance; }
+h2,h3,h4 { line-height:1.45; margin:1.8em 0 .7em; font-weight:600; }
+h2.wp-block-heading { font-size:1.4em; }
+p,li,blockquote { letter-spacing:.015em; }
+p,li { text-wrap:pretty; }
+li + li { margin-top:.35em; }
+.wp-block-code { color:inherit; border:0; font:15px/1.7 Consolas,monospace; }
 .wp-block-code code { color:inherit; background:transparent; }
-.wp-block-quote { border-inline-start:4px solid #7761ae; padding:4px 20px; margin-inline:0; background:#8870c410; border-radius:0 16px 16px 0; }
+@media(max-width:760px) {
+  body { font-size:17px; line-height:1.8; }
+}

@@ -12,5 +12,6 @@
       <a href="<?php echo esc_url( home_url( '/#posts' ) ); ?>">阅读文章</a>
     <?php endif; ?>
   </div>
+  <?php if ( ! empty( $args['timeline'] ) ) get_template_part( 'timeline' ); ?>
   <?php if ( is_page() ) edit_post_link( '编辑' ); ?>
 </div>

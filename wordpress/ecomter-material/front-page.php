@@ -1,4 +1,8 @@
 <?php
+if ( em_project_view() ) {
+    get_template_part( 'project-detail' );
+    return;
+}
 if ( em_tools_view() ) {
     get_template_part( 'tool-browser' );
     return;
@@ -47,42 +51,65 @@ get_header();
       </mdui-card>
     </section>
     <?php $projects = em_rows( em_option( 'projects' ) ); ?>
-    <div class="columns<?php if ( ! $projects ) echo ' no-projects'; ?>">
+    <div class="columns home-sections">
+      <?php if ( $projects ) : ?>
+      <section id="project">
+        <h2><?php echo esc_html( em_option( 'project_title' ) ); ?></h2>
+        <?php foreach ( $projects as $project ) :
+            [ $name, $intro, $label, $link, $source ] = array_pad( $project, 5, '' ); ?>
+          <mdui-card variant="filled" class="project">
+            <h3><mdui-icon name="widgets"></mdui-icon><?php if ( ! strcasecmp( $name, 'eComBox' ) && em_project_info() ) : ?>
+                <a href="<?php echo esc_url( em_project_info()['url'] ); ?>"><?php echo esc_html( $name ); ?> ↗</a>
+              <?php else : echo esc_html( $name ); endif; ?></h3>
+            <p><?php echo esc_html( $intro ); ?></p>
+            <div class="actions">
+              <?php if ( $link ) : ?><mdui-button href="<?php echo esc_url( $link ); ?>" icon="download"><?php echo esc_html( $label ?: '查看' ); ?></mdui-button><?php endif; ?>
+              <?php if ( $source ) : ?><mdui-button variant="text" href="<?php echo esc_url( $source ); ?>" end-icon="arrow_outward">源码</mdui-button><?php endif; ?>
+            </div>
+          </mdui-card>
+        <?php endforeach; ?>
+      </section>
+      <?php endif; ?>
       <section id="posts">
         <div class="heading">
           <h2>最新文章</h2>
           <a class="section-link" href="<?php echo esc_url( add_query_arg( 'em_archive', '1', home_url( '/' ) ) ); ?>">全部文章 <mdui-icon name="arrow_forward"></mdui-icon></a>
         </div>
         <?php
-        $latest = new WP_Query( [
+        $latest_page = max( 1, min( 10, (int) get_query_var( 'em_latest' ) ) );
+        $latest_args = [
             'post_type' => 'post',
             'post_status' => 'publish',
-            'posts_per_page' => 5,
+            'posts_per_page' => 10,
+            'paged' => $latest_page,
+            'orderby' => [ 'date' => 'DESC', 'ID' => 'DESC' ],
             'ignore_sticky_posts' => true,
-            'no_found_rows' => true,
-        ] );
+        ];
+        $latest = new WP_Query( $latest_args );
+        if ( $latest_page > 1 && ! $latest->post_count ) {
+            $latest_page = $latest_args['paged'] = 1;
+            $latest = new WP_Query( $latest_args );
+        }
+        $latest_pages = min( 10, $latest->max_num_pages );
         get_template_part( 'post-list', null, [ 'listing' => $latest ] );
         wp_reset_postdata();
+        if ( $latest_pages > 1 ) :
+            $latest_url = static function ( $page ) {
+                $home = home_url( '/' );
+                return ( 1 === $page ? $home : add_query_arg( 'em_latest', $page, $home ) ) . '#posts';
+            };
         ?>
+          <nav class="latest-pages" aria-label="最新文章分页">
+            <?php if ( $latest_page > 1 ) : ?>
+              <a href="<?php echo esc_url( $latest_url( $latest_page - 1 ) ); ?>">上一页</a>
+            <?php endif; ?>
+            <span aria-current="page">第 <?php echo $latest_page; ?> / <?php echo $latest_pages; ?> 页</span>
+            <?php if ( $latest_page < $latest_pages ) : ?>
+              <a href="<?php echo esc_url( $latest_url( $latest_page + 1 ) ); ?>">下一页</a>
+            <?php endif; ?>
+          </nav>
+        <?php endif; ?>
       </section>
-      <?php if ( $projects ) : ?>
-      <aside>
-        <section id="project">
-          <h2><?php echo esc_html( em_option( 'project_title' ) ); ?></h2>
-          <?php foreach ( $projects as $project ) :
-              [ $name, $intro, $label, $link, $source ] = array_pad( $project, 5, '' ); ?>
-            <mdui-card variant="filled" class="project">
-              <h3><mdui-icon name="widgets"></mdui-icon><?php echo esc_html( $name ); ?></h3>
-              <p><?php echo esc_html( $intro ); ?></p>
-              <div class="actions">
-                <?php if ( $link ) : ?><mdui-button href="<?php echo esc_url( $link ); ?>" icon="download"><?php echo esc_html( $label ?: '查看' ); ?></mdui-button><?php endif; ?>
-                <?php if ( $source ) : ?><mdui-button variant="text" href="<?php echo esc_url( $source ); ?>" end-icon="arrow_outward">源码</mdui-button><?php endif; ?>
-              </div>
-            </mdui-card>
-          <?php endforeach; ?>
-        </section>
-      </aside>
-      <?php endif; ?>
     </div>
   </main>
 <?php get_footer(); ?>

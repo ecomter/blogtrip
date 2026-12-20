@@ -27,7 +27,7 @@ function articleText(article) {
 
 // Keep previews in memory only for the lifetime of the mounted article.
 const previews = new WeakMap();
-export function openShare(button) {
+export function openShare(button,anchorDialog) {
   if (document.querySelector('.em-sharing[open]')) return;
   const url = new URL(button.dataset.url,location.href).href;
   const article = button.closest('article');
@@ -172,6 +172,7 @@ export function openShare(button) {
     const id = ++generation;
     for (const choice of formats) choice.setAttribute('aria-pressed',choice.dataset.format === format);
     while (blobs.length) URL.revokeObjectURL(blobs.pop());
+    result.setAttribute('aria-busy','true');
     result.textContent = '正在生成分享图…';
     const font = getComputedStyle(article.querySelector('.entry-content')).fontFamily;
     const accent = button.dataset.accent || window.SiteUI.color || '#514784';
@@ -229,6 +230,8 @@ export function openShare(button) {
       }
     } catch {
       if (!cancelled()) result.textContent = '生成失败，请复制链接分享';
+    } finally {
+      if (id===generation) result.removeAttribute('aria-busy');
     }
   }
   for (const choice of formats) choice.onclick = () => {
@@ -236,6 +239,7 @@ export function openShare(button) {
   };
   document.body.append(sheet);
   sheet.showModal();
+  anchorDialog?.(sheet,button);
   preview('summary');
 }
 

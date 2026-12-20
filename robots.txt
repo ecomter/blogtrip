@@ -5,5 +5,3 @@ Allow: /
 # Block error pages
 Disallow: /404.html
 Disallow: /50x.html
-
-# Add the absolute Sitemap URL once the public origin is confirmed.

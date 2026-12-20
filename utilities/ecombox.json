@@ -1,0 +1,15 @@
+{
+  "title": "eComBox",
+  "seo_title": "eComBox 简易工具箱｜Windows 日期倒计时与日期预测",
+  "summary": "eComBox 是 eComter 开发的 Windows 工具箱。用日期计数器跟踪重要日子，导入或导出倒计时记录，了解 AI 日期预测功能，查看 Microsoft Store 下载入口、演示和项目源码。",
+  "features": [
+    ["日期倒计时", "设置考试、旅行或项目交付的目标日期，查看距离目标还有多少天。多个日期可以分别记录，方便对照安排。"],
+    ["计数器导入与导出", "需要备份记录或更换电脑时，可以先导出日期计数器，再在另一处导入。这项功能从 0.3.3 版开始提供。"],
+    ["AI 日期预测", "0.4.1 版加入了日期预测功能。可以先观看作者的操作演示，了解预测结果与固定日期倒计时的区别。"]
+  ],
+  "links": {
+    "Microsoft Store 下载": "https://apps.microsoft.com/detail/9pgd590pn8c3?wt.mc_id=studentamb_215484",
+    "GitHub 源码": "https://github.com/ecomter/eComBox",
+    "哔哩哔哩演示": "https://b23.tv/NfzP3Bo"
+  }
+}

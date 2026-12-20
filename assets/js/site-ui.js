@@ -168,12 +168,14 @@ window.SiteUI = (() => {
   document.querySelector("#reset").onclick = () => choose(randomColor(activeColor));
 
   const toggle = document.querySelector("#mode");
-  const modes = ["auto", "light", "dark"];
-  const labels = ["跟随系统", "浅色", "深色"];
+  const modes = window.emDefaults || embedded ? ["auto", "light", "dark", "oled"] : ["auto", "light", "dark"];
+  const labels = ["跟随系统", "浅色", "深色", "纯黑"];
   let current = Math.max(0, modes.indexOf(read("theme")));
   function applyMode() {
-    mdui.setTheme(modes[current]);
-    toggle.icon = ["brightness_auto", "light_mode", "dark_mode"][current];
+    const oled = modes[current] === "oled";
+    document.documentElement.toggleAttribute("data-oled", oled);
+    mdui.setTheme(oled ? "dark" : modes[current]);
+    toggle.icon = ["brightness_auto", "light_mode", "dark_mode", "brightness_1"][current];
     if (toggle.matches("mdui-button")) toggle.textContent = labels[current];
     toggle.title = labels[current] + "，点击切换到" + labels[(current + 1) % modes.length];
     toggle.setAttribute("aria-label", toggle.title);

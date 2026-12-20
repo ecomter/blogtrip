@@ -1,0 +1,67 @@
+[
+  {
+    "id": "path",
+    "title": "路径格式转换",
+    "icon": "folder_open",
+    "description": "批量转换 Windows、正斜杠和 WSL 路径。",
+    "seo_title": "Windows 路径转换工具｜反斜杠、正斜杠与 WSL 互转",
+    "summary": "将 Windows 文件路径批量转换为正斜杠或 WSL 的 /mnt 路径，也能把 WSL 盘符路径转回 Windows。支持多行粘贴和带空格的文件名。",
+    "guide": [
+      "如何把 Windows 文件路径用于 WSL？",
+      "选择 WSL，每行粘贴一个绝对路径。例如 C:\\Users\\Alex\\My Files 会转为 /mnt/c/Users/Alex/My Files。选择 Windows 可以转回盘符路径。",
+      "工具按默认挂载目录 /mnt 处理盘符。Linux 根目录或网络共享没有固定对应的 Windows 盘符，工具不会猜测挂载位置。"
+    ]
+  },
+  {
+    "id": "guid",
+    "title": "GUID 生成",
+    "icon": "tag",
+    "description": "随机生成 UUID v4，支持批量生成和多种格式。",
+    "seo_title": "在线 GUID 生成器｜批量生成 UUID v4",
+    "summary": "在本机批量生成 1 至 100 个随机 GUID（UUID v4）。支持标准连字符、无连字符、大括号和大写格式，一键复制多行结果。",
+    "guide": [
+      "怎样批量生成不同格式的 GUID？",
+      "填写数量后点击「重新生成」，每个 GUID 单独占一行。选择大写、无连字符或大括号时，只会调整现有结果的显示格式。",
+      "标准 UUID v4 包含 32 个十六进制字符，按 8-4-4-4-12 分组。第三组以 4 开头。作为标识符使用时，请按目标系统要求选择格式。"
+    ]
+  },
+  {
+    "id": "count",
+    "title": "字数统计",
+    "icon": "notes",
+    "description": "统计汉字、英文单词、字符、行数和 UTF-8 字节。",
+    "seo_title": "在线字数统计｜汉字、英文单词、字符与 UTF-8 字节",
+    "summary": "粘贴文章即可分别统计汉字、英文单词、总字符、非空白字符、行数和 UTF-8 字节数。支持中文与英文混排和组合表情。",
+    "guide": [
+      "字数、字符数和字节数有什么区别？",
+      "例如「中文 hello」包含 2 个汉字、1 个英文单词，以及中间的 1 个空格。总计 8 个字符，去掉空格是 7 个字符，UTF-8 编码占 12 字节。",
+      "检查投稿字数时可以看汉字和英文单词。检查接口长度限制时，请确认限制单位是字符还是字节。换行也计入总字符。"
+    ]
+  },
+  {
+    "id": "windows",
+    "title": "Windows 版本查询",
+    "icon": "desktop_windows",
+    "description": "用内部版本号或版本名称查询 Windows 10 和 11。",
+    "seo_title": "Windows 版本查询｜内部版本号与 KB 更新编号对照",
+    "summary": "按 Windows 10、Windows 11 的版本名称、完整构建号或 KB 编号查询系统版本、补丁发布日期和微软更新说明。支持 winver 输出。",
+    "guide": [
+      "如何通过 winver 查询 Windows 版本和补丁？",
+      "按 Win + R，输入 winver 并回车。复制带小数点的内部版本号，例如 26300.10253，可查询 Windows 11 26H2 对应的 KB5143899。输入 KB 编号也可以反查相关版本。",
+      "只输入 22H2 会列出 Windows 10 和 11 的匹配项。若仅匹配基础构建号，具体修订仍待确认。版本库依据微软公开桌面更新记录整理。"
+    ]
+  },
+  {
+    "id": "unicode",
+    "title": "Unicode 转换",
+    "icon": "translate",
+    "description": "在原文、Unicode 码点和转义序列之间转换。",
+    "seo_title": "Unicode 在线转换｜中文、Emoji 与 Unicode 转义互转",
+    "summary": "在中文、Emoji、U+ 码点、\\uXXXX 和 \\u{…} 转义之间转换。支持多行文本、UTF-16 代理对和反向解码。",
+    "guide": [
+      "如何把 Unicode 转义还原成中文？",
+      "选择「解码」，粘贴 U+4F60 U+597D 或 \\u4F60\\u597D，结果都是「你好」。输入原文并选择对应格式，即可复制编码结果。",
+      "部分表情需要两个 UTF-16 代码单元。例如 🌏 的码点是 U+1F30F，在四位转义格式中写成 \\uD83C\\uDF0F。解码时应保留完整的一对。"
+    ]
+  }
+]

@@ -43,6 +43,17 @@ function loadSyntax() {
     const animation = el.animate(frames,{duration,delay,easing,fill:'backwards'});
     running.add(animation);
     animation.onfinish = animation.oncancel = () => running.delete(animation);
+    return animation;
+  }
+
+  function anchorDialog(dialog,button) {
+    if (intensity()!=='full') return;
+    const origin=button.getBoundingClientRect();
+    const box=dialog.getBoundingClientRect();
+    const x=origin.left+origin.width/2-box.left;
+    const y=origin.top+origin.height/2-box.top;
+    dialog.style.transformOrigin=x+'px '+y+'px';
+    if (dialog!==finder) play(dialog,[{opacity:0,transform:'scale(.86)'},{opacity:1,transform:'scale(1)'}],270);
   }
 
   // Capture the card before replacing main. Animate the real heading so selection
@@ -52,7 +63,7 @@ function loadSyntax() {
     if (!title || intensity() !== 'full') return;
     const rect = title.getBoundingClientRect();
     if (rect.bottom > 0 && rect.top < innerHeight) {
-      return {rect,size:parseFloat(getComputedStyle(title).fontSize)};
+      return {rect,card:link.getBoundingClientRect(),size:parseFloat(getComputedStyle(title).fontSize)};
     }
   }
   function arrive(main,direction,source) {
@@ -64,6 +75,20 @@ function loadSyntax() {
     const title = main.querySelector('.story-head h1');
     if (title && source) {
       const rect = title.getBoundingClientRect();
+      const head=title.closest('.story-head');
+      const dest=head.getBoundingClientRect();
+      const card=source.card;
+      if (dest.width && dest.height) {
+        const layer=document.createElement('div');
+        layer.className='em-card-transition';
+        layer.setAttribute('aria-hidden','true');
+        Object.assign(layer.style,{left:dest.left+'px',top:dest.top+'px',width:dest.width+'px',height:dest.height+'px'});
+        document.body.append(layer);
+        const from='translate('+(card.left-dest.left)+'px,'+(card.top-dest.top)+'px) scale('+card.width/dest.width+','+card.height/dest.height+')';
+        const animation=play(layer,[{transform:from,opacity:.72},{transform:'none',opacity:0}],390);
+        if (animation) animation.finished.then(()=>layer.remove(),()=>layer.remove());
+        else layer.remove();
+      }
       const scale = source.size / parseFloat(getComputedStyle(title).fontSize);
       const dx = source.rect.left - rect.left, dy = source.rect.top - rect.top;
       play(title,[
@@ -204,16 +229,28 @@ function loadSyntax() {
     toggle.setAttribute('aria-expanded',String(wide));
     toggle.title = wide ? '收起侧栏' : '展开侧栏';
     toggle.setAttribute('aria-label',toggle.title);
-    toggle.querySelector('mdui-icon').name = wide ? 'menu_open' : 'menu';
     schedule();
   }
+  let railAnimations=[];
   toggle.onclick = () => {
-    const wide = root.classList.toggle('rail-wide');
+    const animate=intensity()==='full';
+    const items=animate ? [...bar.querySelectorAll('.rail-toggle,.brand img,#em-find mdui-icon,nav mdui-icon,.rail-private mdui-icon,#palette')] : [];
+    const before=items.map(el=>el.getBoundingClientRect());
+    railAnimations.forEach(animation=>animation.cancel());
+    const wide=root.classList.toggle('rail-wide');
     store('em-rail',wide ? 'wide':'compact');
     syncRail();
-    if (wide && intensity()==='full') {
-      bar.querySelectorAll('nav a,.rail-private button,.rail-tile').forEach((item,i) =>
-        play(item,[{opacity:0,transform:'translateX(-24px)'},{opacity:1,transform:'none'}],300,35*i));
+    // The children use their final widths while the rail clips the reveal.
+    const after=items.map(el=>el.getBoundingClientRect());
+    railAnimations=items.map((el,i)=>{
+      const dx=before[i].left-after[i].left, dy=before[i].top-after[i].top;
+      return play(el,[{translate:dx+'px '+dy+'px'},{translate:'0px 0px'}],310,0,'cubic-bezier(.2,0,0,1)');
+    }).filter(Boolean);
+    if (animate && wide) {
+      bar.querySelectorAll('.rail-group,.rail-tile,.brand span').forEach((item,i)=>{
+        const animation=play(item,[{opacity:0,translate:'-12px 0'},{opacity:1,translate:'0 0'}],220,40+i*25);
+        if (animation) railAnimations.push(animation);
+      });
     }
   };
   syncRail();
@@ -365,10 +402,14 @@ function loadSyntax() {
     panel.querySelector('strong').textContent = isMenu ? '站点导航' : '文章目录';
     panel.querySelector('.panel-body').replaceChildren(isMenu ? source : source.cloneNode(true));
     panel.showModal();
+    if (!isMenu) {
+      anchorDialog(panel,chapters);
+      window.positionChapter(panel.querySelector('ol'));
+    }
     schedule();
     panel.scrollTop = 0;
     const selected = panel.querySelector('[aria-current]');
-    if (!isMenu && selected) panel.scrollTop = Math.max(0, selected.offsetTop - panel.clientHeight / 2);
+    if (!isMenu && selected) panel.scrollTop = Math.max(0, selected.getBoundingClientRect().top - panel.getBoundingClientRect().top - panel.clientHeight / 2);
   }
   menu.onclick = () => openPanel(true);
   chapters.onclick = () => openPanel(false);
@@ -378,14 +419,46 @@ function loadSyntax() {
     schedule();
   });
   panel.onclick = e => {
+    if (e.target.closest('.chapter-fold')) return;
     if (e.target.closest('[data-library],.rail-tile button,.tile-content:not([href])')) return;
     if (e.target === panel || e.target.closest('button,a')) panel.close();
   };
+  function highlight(container,term) {
+    const words=term.trim().split(/\s+/).filter(Boolean).map(word=>word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    if (!words.length) return;
+    const pattern=new RegExp('('+words.join('|')+')','gi');
+    for (const node of [...container.childNodes]) {
+      if (node.nodeType!==Node.TEXT_NODE) continue;
+      const parts=node.data.split(pattern);
+      if (parts.length===1) continue;
+      node.replaceWith(...parts.map((text,i)=>{
+        if (!(i%2)) return text;
+        const mark=document.createElement('mark');
+        mark.textContent=text;
+        return mark;
+      }));
+    }
+  }
+  // Keep date navigation available without JS via the native disclosure.
+  document.addEventListener('click',e=>{
+    const picker=document.querySelector('.em-time-picker[open]');
+    if (picker && (!picker.contains(e.target) || e.target.closest('a'))) picker.open=false;
+  });
+  document.addEventListener('keydown',e=>{
+    if (e.key!=='Escape' || document.querySelector('dialog[open]')) return;
+    const picker=document.querySelector('.em-time-picker[open]');
+    if (picker) {
+      picker.open=false;
+      picker.querySelector('summary').focus({preventScroll:true});
+    }
+  });
   let scope;
   function mount(first) {
     scope?.abort();
     scope = new AbortController();
     if (!first) mountSiteContent();
+    const term=new URL(location.href).searchParams.get('s');
+    if (term) document.querySelectorAll('main .posts h3,main .destination-hits h3,main .card-excerpt').forEach(el=>highlight(el,term.slice(0,150)));
     if (window.mountReader) {
       mountReader(scope.signal);
       mountLikes(scope.signal);
@@ -397,7 +470,7 @@ function loadSyntax() {
       share.onclick = async () => {
         try {
           const module = await import(shareModule.href);
-          if (share.isConnected) module.openShare(share);
+          if (share.isConnected) module.openShare(share,anchorDialog);
         } catch { SiteUI.showSnackbar('分享面板加载失败，请重试'); }
       };
     }
@@ -431,6 +504,23 @@ function loadSyntax() {
   const finder = document.querySelector('.em-find-dialog');
   const field = finder.querySelector('input[type=search]');
   const found = finder.querySelector('.em-found');
+  const category=field.form.elements.cat;
+  if (category) category.onchange=()=>field.dispatchEvent(new Event('input'));
+  function searchURL(form,term) {
+    const url=new URL(form.action);
+    url.searchParams.set('s',term);
+    const cat=form.elements.cat?.value;
+    if (cat && cat!=='0') url.searchParams.set('cat',cat);
+    return url;
+  }
+  finder.addEventListener('keydown',e=>{
+    if (e.isComposing || !['ArrowDown','ArrowUp'].includes(e.key)) return;
+    const rows=[field,...found.querySelectorAll('a')];
+    const index=rows.indexOf(e.target);
+    if (index<0 || rows.length<2) return;
+    e.preventDefault();
+    rows[(index+(e.key==='ArrowDown'?1:-1)+rows.length)%rows.length].focus();
+  });
   let debounce, lookup, searchPage;
   function cancelSearch() {
     searchPage = null;
@@ -448,10 +538,12 @@ function loadSyntax() {
   function showSearch() {
     if (document.querySelector('dialog[open],mdui-dialog[open]')) return;
     field.value = new URL(location.href).searchParams.get('s') || '';
+    if (category) category.value=new URL(location.href).searchParams.get('cat') || '0';
     fitSearch();
     viewport?.addEventListener('resize', fitSearch);
     viewport?.addEventListener('scroll', fitSearch);
     finder.showModal();
+    anchorDialog(finder,document.querySelector('#em-find'));
     // Establish the opening position before starting the reversible transition.
     finder.getBoundingClientRect();
     finder.classList.add('is-visible');
@@ -495,8 +587,7 @@ function loadSyntax() {
       const controller = lookup = new AbortController();
       found.setAttribute('aria-busy','true');
       found.textContent = '搜索中…';
-      const url = new URL(field.form.action);
-      url.searchParams.set('s', term);
+      const url = searchURL(field.form,term);
       try {
         const response = await fetch(url, {signal:controller.signal});
         if (!response.ok) throw Error();
@@ -506,16 +597,24 @@ function loadSyntax() {
         if (anonymous && !response.redirected && !/no-store|private|no-cache|max-age=0/i.test(response.headers.get('cache-control') || '')) {
           searchPage = {html,url:url.href,expires:Date.now()+10000};
         }
-        const hits = [...doc.querySelectorAll('main .posts > a')];
+        const hits = [...doc.querySelectorAll('main .destination-hits > a,main .posts > a')];
         found.replaceChildren();
         if (!hits.length) {
-          found.innerHTML = '<div class="em-empty"><h2>没有匹配的文章</h2><p>试试更短的关键词，或检查拼写。</p></div>';
+          found.innerHTML = '<div class="em-empty"><h2>没有匹配的内容</h2><p>试试更短的关键词，或检查拼写。</p></div>';
         }
         for (const hit of hits.slice(0,5)) {
           const a = document.createElement('a');
           a.href = hit.href;
           const info = document.createElement('div');
           info.textContent = hit.querySelector('h3').textContent;
+          highlight(info,term);
+          const excerpt=hit.querySelector('.card-excerpt');
+          if (excerpt) {
+            const snippet=document.createElement('small');
+            snippet.textContent=excerpt.textContent;
+            highlight(snippet,term);
+            if (snippet.querySelector('mark')) info.append(snippet);
+          }
           const meta = hit.querySelector('small');
           if (meta) info.append(meta.cloneNode(true));
           a.append(info);
@@ -529,10 +628,63 @@ function loadSyntax() {
       }
     }, 320);
   };
-  function position(url,y) {
+  let cancelChapter;
+  function scrollChapter(target) {
+    cancelChapter?.();
+    for (let parent=target.parentElement;parent;parent=parent.parentElement) {
+      if (parent.matches('details')) parent.open=true;
+      if (parent.matches('.em-pane')) parent.dispatchEvent(new Event('em-reveal'));
+    }
+    const start=scrollY;
+    const root=document.documentElement;
+    const offset=Math.max(84,parseFloat(getComputedStyle(root).scrollPaddingTop)||0);
+    const goal=Math.max(0,Math.min(root.scrollHeight-innerHeight,start+target.getBoundingClientRect().top-offset));
+    const distance=goal-start;
+    const duration=intensity()==='full' ? Math.min(580,230+Math.sqrt(Math.abs(distance))*6) : 0;
+    const session=new AbortController();
+    let frame;
+    function cleanup() {
+      cancelAnimationFrame(frame);
+      session.abort();
+      target.removeAttribute('data-arriving');
+      cancelChapter=null;
+    }
+    cancelChapter=cleanup;
+    const interrupt=()=>{
+      cleanup();
+      target.dispatchEvent(new Event('em-chapter',{bubbles:true}));
+    };
+    for (const type of ['wheel','touchstart','pointerdown','keydown','resize','em-motion-change']) {
+      window.addEventListener(type,interrupt,{passive:true,signal:session.signal});
+    }
+    reduced.addEventListener('change',interrupt,{signal:session.signal});
+    target.setAttribute('data-arriving','');
+    target.dispatchEvent(new Event('em-chapter',{bubbles:true}));
+    const then=performance.now();
+    function tick(now) {
+      const t=duration ? Math.min(1,Math.max(0,(now-then)/duration)) : 1;
+      const eased=t*t*(3-2*t);
+      window.scrollTo({top:start+distance*eased,behavior:'instant'});
+      if (t<1) frame=requestAnimationFrame(tick);
+      else {
+        if (duration) play(target,[
+          {backgroundColor:'rgb(var(--mdui-color-secondary-container))'},
+          {backgroundColor:'transparent'}
+        ],740);
+        // Keep the chosen item selected at the end of short sections.
+        window.addEventListener('scrollend',cleanup,{once:true,signal:session.signal});
+        session.signal.addEventListener('abort',()=>clearTimeout(timer));
+        const timer=setTimeout(cleanup,180);
+      }
+    }
+    tick(then);
+  }
+  function position(url,y,chapter=false) {
+    cancelChapter?.();
     const id = new URL(url).hash.slice(1);
     let target;
     try { target = document.getElementById(decodeURIComponent(id)); } catch {}
+    if (chapter && target) return scrollChapter(target);
     if (y == null && target) target.scrollIntoView();
     else scrollTo(0,y || 0);
   }
@@ -595,6 +747,7 @@ function loadSyntax() {
     window.addEventListener('pagehide',()=>pagesByUrl.clear());
   }
   async function visit(url, back = false, y, card = null, direction = 1) {
+    cancelChapter?.();
     pending?.abort();
     cancelMotion();
     document.querySelector('.em-pending-card')?.classList.remove('em-pending-card');
@@ -627,6 +780,7 @@ function loadSyntax() {
       current = location.href;
       document.documentElement.classList.remove('tile-intro','rail-intro');
       document.title = doc.title;
+      document.documentElement.lang = doc.documentElement.lang;
       document.body.className = doc.body.className;
       document.head.querySelectorAll(metadata).forEach(n => n.remove());
       document.head.append(...doc.head.querySelectorAll(metadata));
@@ -692,7 +846,7 @@ function loadSyntax() {
       save();
       if (url.href !== current) history.pushState({emStep:++step},'',url);
       current = location.href;
-      position(current);
+      position(current,undefined,link.hasAttribute('data-chapter'));
       return;
     }
     const card = link.matches('.posts > a') ? link : null;
@@ -707,8 +861,7 @@ function loadSyntax() {
     const term = e.target.elements.s.value.trim();
     if (!term) return e.target.elements.s.focus();
     closeSearch();
-    url.searchParams.set('s',term);
-    visit(url.href);
+    visit(searchURL(e.target,term).href);
   });
   addEventListener('popstate', e => {
     closeSearch();

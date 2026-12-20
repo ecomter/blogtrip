@@ -1,0 +1,47 @@
+.embedded .tools nav { display:none; }
+.tools nav { flex-wrap:wrap; margin:0 0 20px; gap:4px; }
+.tools nav a { padding:8px 12px; color:var(--muted); font-size:14px; border-radius:24px; }
+.tools nav a[aria-current],.tools nav a:hover {
+  background:rgb(var(--mdui-color-secondary-container)); color:rgb(var(--mdui-color-on-secondary-container));
+}
+.tool-toolbar small { flex:none; }
+.guid-options { display:flex; align-items:center; gap:14px; }
+.guid-options #amount { width:min(56%,200px); }
+.tools .tool-actions { flex-wrap:wrap; }
+.tools .output {
+  background:rgb(var(--mdui-color-surface-container-highest)); margin:16px 0 0;
+  padding:8px 16px 16px; border-radius:18px;
+}
+.output pre {
+  margin:4px 0 0; white-space:pre-wrap; overflow-wrap:anywhere; font:15px/1.6 var(--em-mono,Consolas,monospace);
+  user-select:all; max-height:22rem; overflow:auto;
+}
+#stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; padding:16px; }
+dt { color:var(--muted); font-size:14px; }
+dd { margin:0; color:var(--primary); font-size:22px; overflow-wrap:anywhere; }
+table { width:100%; border-collapse:collapse; font-size:14px; text-align:left; }
+th,td { padding:9px 0; border-bottom:1px solid rgb(var(--mdui-color-outline-variant)); }
+#matches,.output+p { margin-top:10px; }
+.output+p a { color:var(--primary); }
+#notice:not(:empty) { margin-top:12px; color:rgb(var(--mdui-color-error)); }
+@media(max-width:550px) {
+  .tools mdui-segmented-button-group { width:100%; }
+  .tools mdui-segmented-button { flex:1; min-width:0; font-size:13px; }
+  .tools mdui-segmented-button::part(button) { padding-inline:3px; }
+  #stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .tool-actions { gap:3px; }
+  .tool-actions mdui-button::part(button) { padding-inline:10px; }
+  .tools .output { padding-inline:12px; }
+}
+@media(max-width:360px) {
+  .tools mdui-segmented-button::part(selected-icon) { display:none; }
+  .tools mdui-segmented-button[selected]::part(label) { font-weight:700; }
+  #examples mdui-button,[data-tool=unicode] .tool-actions mdui-button { min-width:0; }
+  #examples mdui-button::part(button),[data-tool=unicode] .tool-actions mdui-button::part(button) {
+    min-width:0; padding-inline:8px; font-size:13px;
+  }
+}
+#updates > div { padding-top:10px; overflow-wrap:anywhere; }
+#updates > div + div { border-top:1px solid rgb(var(--mdui-color-outline-variant)); margin-top:10px; }
+#updates strong { font-size:20px; }
+#updates a { display:inline-block; color:var(--primary); font-size:14px; margin-top:6px; }

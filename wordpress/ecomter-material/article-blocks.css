@@ -64,3 +64,20 @@ a.em-resource:hover { outline:2px solid var(--primary); }
 .em-resource>span { font-family:system-ui,sans-serif; }
 .wp-block-em-preview.em-resource>span { font-size:0; }
 .wp-block-em-preview.em-resource>span::before { content:"↑"; font-size:24px; transform:rotate(45deg); }
+
+/* Gutenberg's canvas and the public article share the same block geometry. */
+:is(.entry-content,.editor-styles-wrapper) .wp-block-image img { border-radius:14px; height:auto; }
+:is(.entry-content,.editor-styles-wrapper) :is(.wp-block-quote,.wp-block-code:not([data-syntax])) {
+  background:var(--panel,#f5f7fa); padding:18px; border-radius:16px; margin-inline:0;
+}
+:is(.entry-content,.editor-styles-wrapper) .wp-block-quote {
+  border:0; border-inline-start:5px solid var(--primary,#6750a4); font-style:normal;
+}
+:is(.entry-content,.editor-styles-wrapper) .wp-block-table :is(th,td) {
+  padding:8px; border:1px solid var(--em-hairline,#dde2e8);
+}
+.editor-styles-wrapper h2.wp-block-heading { position:relative; padding-inline-start:19px; }
+.editor-styles-wrapper h2.wp-block-heading::before {
+  position:absolute; content:''; left:0; top:.3em; width:7px; height:.85em; border-radius:8px;
+  background:var(--primary,#6750a4);
+}

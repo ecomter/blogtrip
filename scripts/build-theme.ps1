@@ -17,7 +17,7 @@ try {
             if ($relative -eq 'tools.html') {
                 $writer = [IO.StreamWriter]::new($archive.CreateEntry("$theme/tools.html").Open())
                 try {
-                    $writer.Write([IO.File]::ReadAllText($_.FullName).Replace('href="./"', 'href="../../../"'))
+                    $writer.Write([IO.File]::ReadAllText($_.FullName).Replace('<head>', '<head><meta name="robots" content="noindex,follow">').Replace('href="./"', 'href="../../../"'))
                 } finally { $writer.Dispose() }
             } else {
                 [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($archive, $_.FullName, "$theme/$relative")

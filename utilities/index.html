@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN" class="mdui-theme-auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>实用工具 · ecomter</title>
+<meta name="description" content="在浏览器中转换路径、生成 GUID、统计字数、查询 Windows 版本和转换 Unicode。">
+  <script>
+    if (window.frameElement && new URLSearchParams(location.search).has("panel")) {
+      document.documentElement.classList.add("embedded");
+    }
+  </script>
+  <link rel="icon" href="../assets/mark.svg">
+  <link rel="stylesheet" href="../mdui/mdui.css">
+  <link rel="stylesheet" href="../assets/fonts/reading/fonts.css">
+  <link rel="stylesheet" href="../assets/css/main.css">
+  <script defer src="../mdui/mdui.global.js"></script>
+  <script defer src="../assets/js/site-config.js"></script>
+  <script defer src="../assets/js/site-ui.js"></script>
+  <link rel="stylesheet" href="tools.css">
+  <script defer src="tools.js"></script>
+</head>
+<body id="top">
+  <header>
+    <mdui-top-app-bar scroll-behavior="elevate">
+      <div class="bar-content">
+        <mdui-button-icon icon="arrow_back" href="../" id="back" title="返回主页" aria-label="返回主页"></mdui-button-icon>
+        <mdui-top-app-bar-title>实用工具</mdui-top-app-bar-title>
+        <mdui-button-icon id="palette" icon="palette--outlined" title="主题色" aria-label="主题色"></mdui-button-icon>
+        <mdui-button-icon id="mode" icon="brightness_auto" aria-label="切换明暗模式"></mdui-button-icon>
+      </div>
+    </mdui-top-app-bar>
+  </header>
+  <mdui-dialog id="colors" headline="选择主题色" close-on-overlay-click close-on-esc>
+    <div class="swatches"></div>
+    <mdui-button slot="action" variant="text" id="reset" icon="shuffle">随机换色</mdui-button>
+    <mdui-button slot="action" variant="text" id="close">关闭</mdui-button>
+  </mdui-dialog>
+  <mdui-snackbar class="app-snackbar"></mdui-snackbar>
+  <main class="tools">
+
+    <nav aria-label="选择工具">
+      <a href="#path">路径转换</a><a href="#guid">GUID</a><a href="#count">字数统计</a><a href="#windows">Windows 版本</a><a href="#unicode">Unicode</a>
+    </nav>
+    <section data-tool="path">
+      <h1>路径格式转换</h1>
+      <div class="tool-toolbar">
+        <mdui-segmented-button-group id="format" selects="single" required value="win" aria-label="目标格式">
+          <mdui-segmented-button value="win">Windows</mdui-segmented-button>
+          <mdui-segmented-button value="slash">正斜杠</mdui-segmented-button>
+          <mdui-segmented-button value="wsl">WSL</mdui-segmented-button>
+        </mdui-segmented-button-group>
+        <small><mdui-icon name="devices"></mdui-icon>在本机处理</small>
+      </div>
+      <mdui-text-field id="paths" label="原始路径" variant="outlined" autosize min-rows="3" max-rows="6" helper="每行一条路径，WSL 使用默认挂载目录 /mnt" placeholder="C:&#92;Users&#92;Alex&#92;Documents&#92;笔记.txt"></mdui-text-field>
+      <div class="tool-actions">
+        <mdui-button data-run icon="transform">转换路径</mdui-button>
+        <mdui-button variant="text" data-clear="paths">清空</mdui-button>
+      </div>
+      <div class="output" hidden aria-live="polite">
+        <div class="result-heading">
+          <strong>转换结果</strong>
+          <mdui-button variant="text" data-copy="converted" icon="content_copy">复制</mdui-button>
+        </div>
+        <pre id="converted"></pre>
+      </div>
+    </section>
+    <section hidden data-tool="guid">
+      <h1>GUID 生成</h1>
+      <div class="tool-toolbar">
+        <mdui-segmented-button-group id="shape" selects="single" required value="normal" aria-label="格式">
+          <mdui-segmented-button value="normal">标准</mdui-segmented-button>
+          <mdui-segmented-button value="compact">无连字符</mdui-segmented-button>
+          <mdui-segmented-button value="braces">大括号</mdui-segmented-button>
+        </mdui-segmented-button-group>
+        <small><mdui-icon name="devices"></mdui-icon>在本机处理</small>
+      </div>
+      <div class="guid-options">
+        <mdui-text-field variant="outlined" label="数量（1–100）" id="amount" type="number" min="1" max="100" required value="1"></mdui-text-field>
+        <mdui-checkbox id="upper">大写</mdui-checkbox>
+      </div>
+      <div class="tool-actions"><mdui-button id="generate" icon="refresh">重新生成</mdui-button></div>
+      <div class="output" hidden aria-live="polite">
+        <div class="result-heading">
+          <strong>GUID · UUID v4</strong>
+          <mdui-button variant="text" data-copy="ids" icon="content_copy">复制</mdui-button>
+        </div>
+        <pre id="ids"></pre>
+      </div>
+    </section>
+    <section hidden data-tool="count">
+      <h1>字数统计</h1>
+      <div class="tool-toolbar"><p>实时统计，组合表情按一个字符计算。</p><small><mdui-icon name="devices"></mdui-icon>在本机处理</small></div>
+      <mdui-text-field id="text" variant="outlined" label="待统计文本" autosize min-rows="3" max-rows="6" placeholder="输入或粘贴文章…"></mdui-text-field>
+      <div class="tool-actions">
+        <mdui-button data-copy="stats" icon="content_copy">复制统计</mdui-button>
+        <mdui-button variant="text" data-clear="text">清空</mdui-button>
+      </div>
+      <dl id="stats" class="output"></dl>
+    </section>
+    <section hidden data-tool="windows">
+      <h1>Windows 版本查询</h1>
+      <div class="tool-toolbar"><p>按 Win + R，输入 <kbd>winver</kbd> 查看桌面版的内部版本号。</p><small><mdui-icon name="devices"></mdui-icon>在本机处理</small></div>
+      <mdui-text-field variant="outlined" clearable label="版本、构建号或 KB 编号" id="build" placeholder="例如 26300.10253 或 KB5143899"></mdui-text-field>
+      <div class="tool-actions" id="examples"><mdui-button variant="tonal">26300.10253</mdui-button><mdui-button variant="tonal">22H2</mdui-button><mdui-button variant="tonal">KB5143899</mdui-button></div>
+      <div class="output">
+    <p id="matches" role="status"></p>
+    <div id="updates"></div>
+    <table hidden><thead><tr><th>系统</th><th>版本</th><th>基础构建号</th></tr></thead><tbody id="releases"></tbody></table>
+      </div>
+    <p>本地版本库收录 Windows 10 和 11 的公开桌面更新，不含完整的 Insider 和服务器记录。微软发布信息
+      <a href="https://learn.microsoft.com/zh-cn/windows/release-health/release-information" target="_blank" rel="noopener">Windows 10 ↗</a> ·
+      <a href="https://learn.microsoft.com/zh-cn/windows/release-health/windows11-release-information" target="_blank" rel="noopener">Windows 11 ↗</a>
+    </p>
+  </section>
+  <section hidden data-tool="unicode">
+    <h1>Unicode 转换</h1>
+
+      <div class="tool-toolbar">
+        <mdui-segmented-button-group id="direction" selects="single" required value="point" aria-label="转换方式">
+          <mdui-segmented-button value="point">U+</mdui-segmented-button>
+          <mdui-segmented-button value="escape">&#92;uXXXX</mdui-segmented-button>
+          <mdui-segmented-button value="brace">&#92;u{…}</mdui-segmented-button>
+          <mdui-segmented-button value="decode">解码</mdui-segmented-button>
+        </mdui-segmented-button-group>
+        <small><mdui-icon name="devices"></mdui-icon>在本机处理</small>
+      </div>
+      <mdui-text-field id="source" variant="outlined" label="输入文本或 Unicode" autosize min-rows="3" max-rows="6" placeholder="你好，世界 🌏"></mdui-text-field>
+      <div class="tool-actions">
+        <mdui-button data-run icon="translate">转换</mdui-button>
+        <mdui-button variant="text" id="swap" aria-label="反向转换">反向</mdui-button>
+        <mdui-button variant="text" data-clear="source">清空</mdui-button>
+      </div>
+      <div class="output" hidden aria-live="polite">
+        <div class="result-heading">
+          <strong>转换结果</strong>
+          <mdui-button variant="text" data-copy="result" icon="content_copy">复制</mdui-button>
+        </div>
+        <pre id="result"></pre>
+      </div>
+    </section>
+    <div role="status" id="notice"></div>
+  </main>
+  <footer>
+    <div class="signature">
+      <img src="../assets/mark.svg" width="32" height="32" alt="">
+      <span>© ecomter</span>
+    </div>
+    <mdui-button variant="text" icon="mail--outlined" href="mailto:t1472580369@outlook.com">联系我</mdui-button>
+    <mdui-button variant="text" icon="code" href="https://github.com/ecomter">GitHub</mdui-button>
+    <mdui-button-icon variant="tonal" icon="arrow_upward" id="to-top" title="返回顶部" aria-label="返回顶部"></mdui-button-icon>
+    <mdui-divider></mdui-divider>
+    <a class="icp" href="https://icp.gov.moe/?keyword=20220539">萌ICP备20220539号 <mdui-icon name="arrow_outward"></mdui-icon></a>
+  </footer>
+</body>
+</html>

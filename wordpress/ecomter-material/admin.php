@@ -94,3 +94,43 @@ add_action( 'enqueue_block_editor_assets', static function () {
     wp_enqueue_script( 'em-article-blocks', get_theme_file_uri( 'article-blocks.js' ),
         [ 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-hooks' ], wp_get_theme()->get( 'Version' ), true );
 } );
+
+// Keep card presentation separate from WordPress link ratings and descriptions.
+add_action( 'add_meta_boxes_link', static function () {
+    add_meta_box( 'em-friend-style', '友链卡片', static function ( $link ) {
+        $cards = get_option( 'em_friend_styles', [] );
+        $card = $cards[ $link->link_id ?? 0 ] ?? [];
+        wp_nonce_field( 'em_friend_style', 'em_friend_nonce' );
+        ?>
+        <p><label>图标形状
+          <select name="em_friend_shape">
+            <?php foreach ( [ '圆形', '花瓣', '圆角方形' ] as $index => $label ) : ?>
+              <option value="<?php echo $index; ?>" <?php selected( $index, $card['shape'] ?? 0 ); ?>><?php echo esc_html( $label ); ?></option>
+            <?php endforeach; ?>
+          </select>
+        </label></p>
+        <p><label>卡片点缀色
+          <input name="em_friend_color" class="widefat" placeholder="自动 · 或填 #6750A4" value="<?php echo esc_attr( $card['color'] ?? '' ); ?>">
+        </label></p>
+        <p>用链接分类分组，描述作为简介。高级设置中可填 HTTPS 图像地址，留空时显示站名首字。</p>
+        <?php
+    }, 'link', 'side' );
+} );
+
+function em_save_friend_style( $id ) {
+    if ( ! current_user_can( 'manage_links' ) || ! isset( $_POST['em_friend_nonce'] ) ||
+        ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_POST['em_friend_nonce'] ) ), 'em_friend_style' ) ) return;
+    $cards = get_option( 'em_friend_styles', [] );
+    $cards[ $id ] = [
+        'shape' => min( 2, absint( $_POST['em_friend_shape'] ?? 0 ) ),
+        'color' => sanitize_hex_color( wp_unslash( $_POST['em_friend_color'] ?? '' ) ) ?: '',
+    ];
+    update_option( 'em_friend_styles', $cards, false );
+}
+add_action( 'add_link', 'em_save_friend_style' );
+add_action( 'edit_link', 'em_save_friend_style' );
+add_action( 'deleted_link', static function ( $id ) {
+    $cards = get_option( 'em_friend_styles', [] );
+    unset( $cards[ $id ] );
+    update_option( 'em_friend_styles', $cards, false );
+} );
